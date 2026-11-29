@@ -266,10 +266,13 @@ uint8_t FISCreateDirectory(const std::string& filename) {
 	std::string abspath = getAbspath(filename);
 	printf("FISCreateDirectory('%s') -> ", abspath.c_str());
 	std::error_code ec;
-	std::filesystem::create_directory(abspath, ec);
+	bool created = std::filesystem::create_directory(abspath, ec);
 	if (ec)
 		printf("%s\n", ec.message().c_str());
-	else
+	else if (!created) {
+		printf("Already exists\n");
+		return FIOERROR_EXIST;
+	} else
 		printf("OK\n");
 
 	return convertError(ec);
@@ -290,7 +293,7 @@ uint8_t FISChangeDirectory(const std::string& filename) {
 
 	if (!ec && (status.type() == std::filesystem::file_type::directory)) {
 		printf("OK\n");
-		currentPath = abspath;
+		currentPath = std::filesystem::path(abspath).lexically_normal();
 		return FIOERROR_OK;
 	} else {
 		return convertError(ec);
@@ -304,8 +307,13 @@ uint8_t FISChangeDirectory(const std::string& filename) {
 // ***************************************************************************************
 
 uint8_t FISGetCurrentDirectory(char *target,int maxSize) {
-	strcpy(target,(const char *)currentPath.c_str()+strlen(DEFAULT_STORAGE)-1);
-	*target = '/';
+	std::string rel = currentPath.lexically_relative(storagePath).generic_string();
+	if (rel == ".") rel = "";													// At the top
+	while (!rel.empty() && rel.back() == '/') rel.pop_back();
+	rel = "/" + rel;
+	if (maxSize <= 0) return FIOERROR_INVALID_PARAMETER;
+	strncpy(target, rel.c_str(), maxSize - 1);
+	target[maxSize - 1] = '\0';
 	printf("FISGetCurrentDirectory() ->\n");
 	return FIOERROR_OK;
 }
