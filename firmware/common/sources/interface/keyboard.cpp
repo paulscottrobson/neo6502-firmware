@@ -86,7 +86,13 @@ void KBDEvent(uint8_t isDown,uint8_t keyCode,uint8_t modifiers) {
 //
 // ***************************************************************************************
 
-void __time_critical_func(KBDCheckTimer)(void) {
+#ifdef PICO
+#define TIMECRITICAL(x) __time_critical_func(x)
+#else
+#define TIMECRITICAL(x) x
+#endif
+
+void TIMECRITICAL(KBDCheckTimer)(void) {
 	if (currentASCII != 0) {  													// Key pressed
 		if (TMRRead() >= nextRepeat) {  										// Time up ?
 			KBDInsertQueue(currentASCII);  										// Put in queue
