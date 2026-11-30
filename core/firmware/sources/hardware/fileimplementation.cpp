@@ -445,6 +445,8 @@ uint8_t FISSetSizeFileHandle(uint8_t fileno, uint32_t size) {
 	FRESULT result = f_lseek(f, size);
 	if (result == FR_OK)
 		result = f_truncate(f);
+	if (result == FR_OK)  													// Restore the position (as the emulator does)
+		result = f_lseek(f, std::min(oldPos, size)); 						// but not past the end, which would extend it.
 	// CONWriteString("%d\r", result);
 
 	return convertError(result);
