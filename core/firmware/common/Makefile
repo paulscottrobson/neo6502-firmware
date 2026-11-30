@@ -17,24 +17,29 @@ else
 include ../../environment/common.make
 endif
 
+#
+#		Generated headers are only rewritten when their contents change ($(UPDATE)), so
+#		an unchanged header doesn't make the firmware or emulator recompile.
+#
+DATADIR = $(COMDIR)include$(S)data$(S)
+
 all: 
-	$(MAKE) -B -C bootdisplay
+	$(MAKE) -C bootdisplay
 
-	$(PYTHON) $(COMDIR)scripts$(S)makedispatch.py dispatch.config >$(COMDIR)include$(S)data$(S)dispatch_code.h
-	touch sources$(S)interface$(S)dispatch.cpp
-	$(CCOPY) $(BINDIR)basic_binary.h include$(S)data
+	$(PYTHON) $(COMDIR)scripts$(S)makedispatch.py dispatch.config | $(UPDATE) $(DATADIR)dispatch_code.h
+	$(UPDATE) $(DATADIR)basic_binary.h $(BINDIR)basic_binary.h
 
-	$(PYTHON) $(COMDIR)scripts$(S)who.py >$(COMDIR)include$(S)data$(S)neowho.h
+	$(PYTHON) $(COMDIR)scripts$(S)who.py | $(UPDATE) $(DATADIR)neowho.h
 
-	$(PYTHON) $(COMDIR)scripts$(S)prompt.py $(COMDIR)scripts$(S)build.count >$(COMDIR)include$(S)data$(S)prompt.h
+	$(PYTHON) $(COMDIR)scripts$(S)prompt.py $(COMDIR)scripts$(S)build.count | $(UPDATE) $(DATADIR)prompt.h
 
-	$(PYTHON) $(COMDIR)scripts$(S)sfx.py >$(COMDIR)include$(S)data$(S)sfxdata.h
+	$(PYTHON) $(COMDIR)scripts$(S)sfx.py | $(UPDATE) $(DATADIR)sfxdata.h
 
-	$(PYTHON) $(COMDIR)scripts$(S)triangle.py >$(COMDIR)include$(S)data$(S)triangle.h
+	$(PYTHON) $(COMDIR)scripts$(S)triangle.py | $(UPDATE) $(DATADIR)triangle.h
 
-	$(PYTHON) $(COMDIR)locale$(S)keymaps.py >$(COMDIR)include$(S)data$(S)neolocale.h
+	$(PYTHON) $(COMDIR)locale$(S)keymaps.py | $(UPDATE) $(DATADIR)neolocale.h
 
-	$(PYTHON) $(COMDIR)scripts$(S)cursors.py >$(COMDIR)include$(S)data$(S)cursors.h
+	$(PYTHON) $(COMDIR)scripts$(S)cursors.py | $(UPDATE) $(DATADIR)cursors.h
 
 # ***************************************************************************************
 #
@@ -48,4 +53,4 @@ DISPATCHH = $(COMDIR)include$(S)data$(S)dispatch_code.h
 dispatch: $(DISPATCHH)
 
 $(DISPATCHH): $(wildcard config/*.config config/*/*.inc) scripts/makedispatch.py
-	$(PYTHON) $(COMDIR)scripts$(S)makedispatch.py dispatch.config >$(DISPATCHH)
+	$(PYTHON) $(COMDIR)scripts$(S)makedispatch.py dispatch.config | $(UPDATE) $(DISPATCHH)

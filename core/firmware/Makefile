@@ -19,10 +19,13 @@ endif
 
 BINARY = firmware
 #
-#		Can be SDCARD or USB currently. If you change this use make switch to
-#		rebuild as it cmake clean doesn't clean things up enough (probably me)
+#		Can be SDCARD or USB. Each has its own build directory (build/sdcard, build/usb),
+#		so switching between them, or building both, only recompiles what changed.
+#		The third-party sources are fetched once, into build/_deps (see CMakeLists.txt).
 #
 STORAGE = USB
+SDDIR = build$(S)sdcard
+USBDIR = build$(S)usb
 
 all: build
 
@@ -36,19 +39,14 @@ always:
 
 kernel: always
 	$(MAKE) -C ..$(S)kernel
-	$(CCOPY) $(BINDIR)kernel_binary.h $(COMDIR)include$(S)data
-	$(CCOPY) $(BINDIR)basic_binary.h $(COMDIR)include$(S)data
-	$(TOUCH) sources$(S)memory.c*
+	$(UPDATE) $(COMDIR)include$(S)data$(S)kernel_binary.h $(BINDIR)kernel_binary.h
+	$(UPDATE) $(COMDIR)include$(S)data$(S)basic_binary.h $(BINDIR)basic_binary.h
 
 # ***************************************************************************************
 #
 #									Rebuild the firmware
 #
 # ***************************************************************************************
-
-switch: 
-	rm -Rf build
-	$(MAKE) rebuild 
 
 rebuild: clean build
 
@@ -67,11 +65,13 @@ prelim: kernel
 #
 # ***************************************************************************************
 
+BUILDDIR = build$(S)$(if $(filter SDCARD,$(STORAGE)),sdcard,usb)
+
 build: prelim always
-	cmake --fresh -B build -DSTORAGE_TYPE=$(STORAGE)
-	$(MAKE) -C build
-	$(CCOPY) build$(S)sources$(S)$(BINARY).elf .
-	$(CCOPY) build$(S)sources$(S)$(BINARY).uf2 .
+	cmake -B $(BUILDDIR) -DSTORAGE_TYPE=$(STORAGE)
+	cmake --build $(BUILDDIR) --parallel
+	$(CCOPY) $(BUILDDIR)$(S)sources$(S)$(BINARY).elf .
+	$(CCOPY) $(BUILDDIR)$(S)sources$(S)$(BINARY).uf2 .
 
 # ***************************************************************************************
 #
@@ -80,8 +80,7 @@ build: prelim always
 # ***************************************************************************************
 
 clean: always
-	cmake --fresh -B build -DSTORAGE_TYPE=$(STORAGE)
-	cmake --build build --target clean
+	cmake -E rm -rf $(SDDIR) $(USBDIR)
 
 # ***************************************************************************************
 #
@@ -121,17 +120,14 @@ reset:
 dual: prelim always pythonapps
 	$(CDEL)   firmware.elf firmware.uf2
 
-	cmake -B build -DSTORAGE_TYPE=SDCARD
-	cmake --build build --target clean
-	$(MAKE) -C build
-	$(CCOPY) build$(S)sources$(S)$(BINARY).elf $(BINDIR)$(BINARY)_sd.elf
-	$(CCOPY) build$(S)sources$(S)$(BINARY).uf2 $(BINDIR)$(BINARY)_sd.uf2
-
-	cmake -B build -DSTORAGE_TYPE=USB
-	cmake --build build --target clean
-	$(MAKE) -C build
-	$(CCOPY) build$(S)sources$(S)$(BINARY).elf $(BINDIR)$(BINARY)_usb.elf
-	$(CCOPY) build$(S)sources$(S)$(BINARY).uf2 $(BINDIR)$(BINARY)_usb.uf2
+	cmake -B $(SDDIR) -DSTORAGE_TYPE=SDCARD
+	cmake -B $(USBDIR) -DSTORAGE_TYPE=USB
+	cmake --build $(SDDIR) --parallel
+	$(CCOPY) $(SDDIR)$(S)sources$(S)$(BINARY).elf $(BINDIR)$(BINARY)_sd.elf
+	$(CCOPY) $(SDDIR)$(S)sources$(S)$(BINARY).uf2 $(BINDIR)$(BINARY)_sd.uf2
+	cmake --build $(USBDIR) --parallel
+	$(CCOPY) $(USBDIR)$(S)sources$(S)$(BINARY).elf $(BINDIR)$(BINARY)_usb.elf
+	$(CCOPY) $(USBDIR)$(S)sources$(S)$(BINARY).uf2 $(BINDIR)$(BINARY)_usb.uf2
 
 pythonapps:
 	$(CMAKEDIR) build
@@ -146,4 +142,4 @@ pythonapps:
 # ***************************************************************************************
 
 release:
-	$(MAKE) -B dual
+	$(MAKE) dual

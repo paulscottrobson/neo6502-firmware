@@ -7,4 +7,4 @@ endif
 
 all: 
 	$(PYTHON) convert.py
-	$(CCOPY) *.h $(COMDIR)include$(S)data
+	$(UPDATE) --copy $(COMDIR)include$(S)data *.h

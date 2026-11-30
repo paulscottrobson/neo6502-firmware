@@ -128,14 +128,11 @@ clean:
 # ***************************************************************************************
 
 release: prelim
-	cmake -E rm -rf build
 	$(MAKE) emulator
 	$(MAKE) windows
 
 elinux emacos: prelim
-	cmake -E rm -rf $(NATIVEDIR)
 	$(MAKE) emulator
 
 ewindows: prelim
-	cmake -E rm -rf $(WINDIR)
 	$(MAKE) windows

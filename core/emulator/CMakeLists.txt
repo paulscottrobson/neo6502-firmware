@@ -41,13 +41,21 @@ endif()
 
 # ***************************************************************************************
 #
-#				SDL3. When cross compiling for Windows, the official MinGW development
-#				package is downloaded into the build directory (SHA-256 checked).
+#				SDL3. Building for Windows with MinGW (cross compiled, or natively without
+#				an installed SDL3, e.g. in C:\SDL3), the official MinGW development package
+#				is downloaded into the build directory (SHA-256 checked).
 #
 # ***************************************************************************************
 
-if(WIN32 AND CMAKE_CROSSCOMPILING)
+if(MINGW AND NOT CMAKE_CROSSCOMPILING)
+	find_package(SDL3 QUIET CONFIG COMPONENTS SDL3-shared) 				# an installed SDL3 wins
+endif()
+
+if(MINGW AND NOT SDL3_FOUND)
 	set(SDL3_MINGW_VERSION 3.4.20)
+	if(DEFINED ENV{NEO_DEPS_DIR}) 										# shared download directory (CI caches it)
+		set(FETCHCONTENT_BASE_DIR "$ENV{NEO_DEPS_DIR}" CACHE PATH "Third-party downloads" FORCE)
+	endif()
 	include(FetchContent)
 	FetchContent_Declare(sdl3_mingw
 		URL https://github.com/libsdl-org/SDL/releases/download/release-${SDL3_MINGW_VERSION}/SDL3-devel-${SDL3_MINGW_VERSION}-mingw.tar.gz
@@ -125,7 +133,7 @@ target_compile_definitions(neo PRIVATE IBMPC INCLUDE_DEBUGGING_SUPPORT
 	$<$<PLATFORM_ID:Linux>:LINUX>
 	$<$<PLATFORM_ID:Darwin>:MACOS>)
 
-target_compile_options(neo PRIVATE -fpermissive)
+target_compile_options(neo PRIVATE $<$<CXX_COMPILER_ID:GNU>:-fpermissive>)	# GCC only
 target_link_libraries(neo PRIVATE SDL3::SDL3)
 
 if(WIN32)

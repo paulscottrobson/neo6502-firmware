@@ -212,7 +212,7 @@ class DispatchAPI(object):
 		in_file = in_file if os.path.isfile(in_file) else os.path.join(CFG_DIR , in_file)
 
 		try:
-			for l in open(in_file).readlines():
+			for l in open(in_file, encoding='utf-8').readlines():
 				if l.strip().startswith("include"):
 					self.sendFile(l.strip()[7:].strip())
 				else:

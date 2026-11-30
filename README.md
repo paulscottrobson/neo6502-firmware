@@ -95,21 +95,21 @@ Most distros have the dependencies packaged. Firmware has been successfully buil
     ```
     $ sudo apt install 64tass build-essential cmake g++-mingw-w64-x86-64 gcc-arm-none-eabi git libnewlib-arm-none-eabi libsdl3-dev pkg-config libstdc++-arm-none-eabi-newlib mingw-w64 python3 python3-pip zip
     ```
-  * Then, for any of these, the Python modules:
+  * Then, for any of these, the Python modules (at the tested versions):
     ```
-    $ pip install pillow gitpython
+    $ pip install -r requirements.txt
     ```
 
 * macOS (Homebrew), emulator:
   ```
   $ brew install 64tass cmake pkg-config python sdl3
-  $ pip3 install pillow gitpython
+  $ pip3 install -r requirements.txt
   ```
 
-* Windows (native build, without WSL): install MinGW-w64, CMake, 64tass and Python, and unpack the
-  `x86_64-w64-mingw32` folder of the SDL3 MinGW development package (`SDL3-devel-<version>-mingw.tar.gz`
-  from https://github.com/libsdl-org/SDL/releases) to `C:\SDL3`. The paths are set in
-  `core/environment/windows.make` (`SDLDIR`, and `PYTHON`, which defaults to `c:\Python312\python.exe`).
+* Windows (native build, without WSL): install MinGW-w64, CMake, 64tass and Python. SDL3 is used from
+  `C:\SDL3` if the `x86_64-w64-mingw32` folder of the SDL3 MinGW development package is unpacked there;
+  otherwise the build downloads that package itself. The paths are set in `core/environment/windows.make`
+  (`SDLDIR`, and `PYTHON`, which defaults to `c:\Python312\python.exe`).
 
 ### Build
 
@@ -142,6 +142,15 @@ Build everything (firmware, all emulators, examples, demos, etc):
 ```
 $ make
 ```
+
+These only rebuild what has changed. For a clean build of everything (as for a release), use:
+
+```
+$ make release
+```
+
+The firmware's third-party sources (Pico SDK, TinyUSB, PicoDVI, FatFS) are fetched once, at pinned
+versions, into `core/firmware/build/_deps`; set `NEO_DEPS_DIR` to keep them somewhere else.
 
 The emulators are built with CMake (`core/emulator/CMakeLists.txt`); the `make` targets above call it.
 Once the firmware headers have been generated (`make -C core/firmware prelim`) it can be used directly:

@@ -8,6 +8,17 @@ if(NOT DEFINED ENV{PICO_SDK_FETCH_FROM_GIT})
     set(PICO_SDK_FETCH_FROM_GIT on)
     message("Defaulting PICO_SDK_FETCH_FROM_GIT")
 endif()
+#
+#   Third-party sources (Pico SDK, TinyUSB, PicoDVI, FatFS) are fetched at pinned commits
+#   into one directory shared by the SD card and USB builds, so each is downloaded once.
+#   Set NEO_DEPS_DIR in the environment to keep them somewhere else (CI caches it).
+#   (A cache entry, not a plain variable : including FetchContent would replace that.)
+#
+if(DEFINED ENV{NEO_DEPS_DIR})
+    set(FETCHCONTENT_BASE_DIR "$ENV{NEO_DEPS_DIR}" CACHE PATH "Third-party sources" FORCE)
+else()
+    set(FETCHCONTENT_BASE_DIR "${CMAKE_CURRENT_LIST_DIR}/build/_deps" CACHE PATH "Third-party sources" FORCE)
+endif()
 include(pico_sdk_import.cmake)
 
 project(firmware C CXX ASM)
@@ -21,7 +32,7 @@ else()
     FetchContent_Declare(
         tinyusb
         GIT_REPOSITORY https://github.com/hathach/tinyusb.git
-        GIT_TAG        0.21.0
+        GIT_TAG        dae3f9a366bfcddbf9dcf1b48d7500286a849539 # 0.21.0
     )
     FetchContent_MakeAvailable(tinyusb)
 endif()
@@ -45,16 +56,16 @@ include_directories(
 
 if(DEFINED ENV{PICO_DVI_PATH})
     set(picodvi_SOURCE_DIR $ENV{PICO_DVI_PATH})
-    set(picodvi_BINARY_DIR "_deps/picodvi-build")
 else()
     FetchContent_Declare(
         PicoDVI
         GIT_REPOSITORY https://github.com/Wren6991/PicoDVI
-        #GIT_TAG        a248d72b8cc95a08b43ef4307cd954eb801272b2 # just the latest on 11/12/2023
+        GIT_TAG        dccd738bfa9af75badcb32acde3e41bd6a3fa30a # master on 01/08/2026, the version builds were using
     )
     FetchContent_MakeAvailable(PicoDVI)
 endif()
-add_subdirectory(${picodvi_SOURCE_DIR}/software/libdvi ${picodvi_BINARY_DIR})
+# Built in this build's own directory : only the sources are shared by the SD card and USB builds.
+add_subdirectory(${picodvi_SOURCE_DIR}/software/libdvi ${CMAKE_BINARY_DIR}/_deps/picodvi-build)
 
 add_library(fatfs INTERFACE)
 # Keep the existing FatFs R0.15 sources/configuration: TinyUSB 0.21 no longer
