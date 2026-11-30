@@ -191,9 +191,13 @@ static bool _MATHStringToFloatChecked(const char *szBuffer,float *pfResult) {
 }
 
 void MATHConvertStringToNumber(uint8_t *command) {
-	char szBuffer[32];	
+	char szBuffer[32];
 	float f1;
 	uint8_t *mem = cpuMemory + command[8] + (command[9] << 8); 					// From here.
+	if (*mem >= sizeof(szBuffer)) {  											// Too long to be a number, error.
+		command[2] = 1;
+		return;
+	}
 	memcpy(szBuffer,mem+1,*mem);												// Make ASCIIZ string
 	szBuffer[*mem] = '\0';
 	if (_MATHStringToFloatChecked(szBuffer,&f1)) {  							// Try conversion
@@ -239,6 +243,7 @@ void MATHConvertNumberToString(uint8_t *command) {
 //
 //		Date 		Revision
 //		==== 		========
+//		30-11-26 	String->number errors on strings over 31 characters, these overflowed the buffer.
 //		30-11-26 	Number->string limited to 23 chars, large floats overflowed STR$.
 //
 // ***************************************************************************************

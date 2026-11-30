@@ -26,6 +26,11 @@ assert val("12.5")=12.5
 assert val("-7")=-7
 assert isval("3")
 assert not isval("x")
+b$="1":for i=1 to 30:b$="0"+b$:next
+assert len(b$)=31:assert isval(b$):assert val(b$)=1
+b$="0"+b$:assert not isval(b$)
+b$="1":for i=1 to 40:b$=b$+" ":next
+assert not isval(b$)
 b$="":for i=1 to 20:b$=b$+"Q":next
 assert len(b$)=20
 assert b$=left$(b$,10)+right$(b$,10)
