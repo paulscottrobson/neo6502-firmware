@@ -48,7 +48,7 @@ proc move.player()
 	fire = joypad(xi.player,yi.player)
 	if xi.player|yi.player
 		x.player = x.player + (xi.player << 1)
-		if x.player then x.flip = (1-xi.player)>>1
+		if xi.player then x.flip = (1-xi.player)>>1
 		y.player = y.player + (yi.player << 1)
 		sprite 0 image $D6 + (((x.player+y.player) >> 3) & 1) flip x.flip to x.player,y.player
 		if abs(x.player-128) > 56 | abs(y.player-120) > 56 then call hit.wall()
@@ -166,7 +166,7 @@ proc draw.room()
 		call random.next():x.contents = (seed % 128)+64
 		call random.next():y.contents = (seed % 112)+120-28
 		call random.next():contents = seed % 6
-		if contents >= 3:contents = contnts + $EC:else:contents = contents+$DA:endif
+		if contents >= 3:contents = contents + $EC:else:contents = contents+$DA:endif
 	endif
 	' Wall decoration
 	for i = 0 to 3
