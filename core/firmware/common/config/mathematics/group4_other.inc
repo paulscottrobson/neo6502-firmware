@@ -21,6 +21,7 @@
 		MATHConvertStringToNumber(DCOMMAND);
 	DOCUMENTATION
 		Convert the length prefixed string at Parameters:4,5 to a constant in Register1.
+		Strings longer than 31 characters are an error.
 
 	FUNCTION 34 Number to String
 		MATHConvertNumberToString(DCOMMAND);
