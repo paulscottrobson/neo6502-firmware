@@ -1,11 +1,11 @@
 # ***************************************************************************************
 # ***************************************************************************************
 #
-# Name     : Makefile
-# Author   : Paul Robson (paul@robsons.org.uk)
-# Date     : 20th November 2023
-# Reviewed : No
-# Purpose  : Main firmware makefile, most of the work is done by CMake.
+#	Name     : Makefile
+#	Author   : Paul Robson (paul@robsons.org.uk)
+#	Date     : 20th November 2023
+#	Reviewed : No
+#	Purpose  : Main firmware makefile, most of the work is done by CMake.
 #
 # ***************************************************************************************
 # ***************************************************************************************
@@ -19,7 +19,7 @@ endif
 
 # ***************************************************************************************
 #
-# Build everything. Only what has changed is rebuilt; "make release" starts from clean.
+#	Build everything. Only what has changed is rebuilt; "make release" starts from clean.
 #
 # ***************************************************************************************
 
@@ -40,7 +40,7 @@ all: firmware-deps emulator-deps-nix emulator-deps-win
 
 # ***************************************************************************************
 #
-# Clean build of everything (the downloaded third-party sources are kept)
+#	Clean build of everything (the downloaded third-party sources are kept)
 #
 # ***************************************************************************************
 
@@ -49,7 +49,7 @@ release: clean
 
 # ***************************************************************************************
 #
-# Make firmware only
+#	Make firmware only
 #
 # ***************************************************************************************
 
@@ -62,7 +62,7 @@ firmware: firmware-deps
 
 # ***************************************************************************************
 #
-# Upload the built firmware via picoprobe (STORAGE=SDCARD for the SD card build)
+#	Upload the built firmware via picoprobe (STORAGE=SDCARD for the SD card build)
 #
 # ***************************************************************************************
 
@@ -72,7 +72,7 @@ upload:
 
 # ***************************************************************************************
 #
-# Make emulator only
+#	Make emulator only
 #
 # ***************************************************************************************
 
@@ -105,7 +105,7 @@ macos: emulator-deps-nix
 
 # ***************************************************************************************
 #
-# Verify that dependencies are installed
+#	Verify that dependencies are installed
 #
 # ***************************************************************************************
 
@@ -131,7 +131,7 @@ emulator-deps-nix:
 
 # ***************************************************************************************
 #
-# Clean everything
+#	Clean everything
 #
 # ***************************************************************************************
 
