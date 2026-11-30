@@ -7,5 +7,17 @@ on:
     branches: [ "main" ]
 
 jobs:
-  build:
+  ci:
     uses: ./.github/workflows/build-common.yml
+
+  # The branch protection on main requires a check called "build". This job passes only
+  # if every job above passed (a skipped job would count as passing, hence always()).
+  build:
+    needs: ci
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: All build jobs passed
+        run: |
+          echo "ci: ${{ needs.ci.result }}"
+          test "${{ needs.ci.result }}" = "success"
