@@ -46,7 +46,7 @@ $ export PICO_FATFS_PATH=/path/to/picofatfs_sources
 - 'arm-none-eabi-newlib' (C stdlibs for bare-metal ARM target),
 - '64tass' (6502 assembler)
 - 'cmake'
-- 'libsdl2-dev', 'sdl2', or equivalent (SDL2 development libraries)
+- 'libsdl3-dev', 'sdl3', or equivalent (SDL3 development libraries, 3.2 or later), and 'pkg-config'
 - 'python3'
     - 'pillow'
     - 'gitpython'
@@ -65,15 +65,15 @@ Most distros have the dependencies packaged. Firmware has been successfully buil
     ```
   * *nix emulator only:
     ```
-    $ sudo pacman -S python-gitpython python-pillow sdl2 zip
+    $ sudo pacman -S python-gitpython python-pillow sdl3 zip
     ```
   * Windows emulator only:
     ```
-    $ sudo pacman -S mingw-w64-gcc python-gitpython python-pillow sdl2 zip
+    $ sudo pacman -S mingw-w64-gcc python-gitpython python-pillow sdl3 zip
     ```
   * Everything (firmware, all emulators, documentation, examples, demos, etc):
     ```
-    $ sudo pacman -S arm-none-eabi-gcc arm-none-eabi-newlib cmake git mingw-w64-gcc python-gitpython python-pillow sdl2 zip
+    $ sudo pacman -S arm-none-eabi-gcc arm-none-eabi-newlib cmake git mingw-w64-gcc python-gitpython python-pillow sdl3 zip
     ```
   
 * Debian/Ubuntu and other similar distributions (.deb):
@@ -83,15 +83,15 @@ Most distros have the dependencies packaged. Firmware has been successfully buil
     ```
   * *nix emulator only:
     ```
-    $ sudo apt install 64tass build-essential cmake libsdl2-dev python3 python3-pip zip
+    $ sudo apt install 64tass build-essential cmake libsdl3-dev pkg-config python3 python3-pip zip
     ```
   * Windows emulator only:
     ```
-    $ sudo apt install 64tass build-essential cmake g++-mingw-w64-x86-64 libsdl2-dev mingw-w64 python3 python3-pip zip
+    $ sudo apt install 64tass build-essential cmake g++-mingw-w64-x86-64 libsdl3-dev pkg-config mingw-w64 python3 python3-pip zip
     ```
   * Everything (firmware, all emulators, documentation, examples, demos, etc):
     ```
-    $ sudo apt install 64tass build-essential cmake g++-mingw-w64-x86-64 gcc-arm-none-eabi git libnewlib-arm-none-eabi libsdl2-dev libstdc++-arm-none-eabi-newlib mingw-w64 python3 python3-pip zip
+    $ sudo apt install 64tass build-essential cmake g++-mingw-w64-x86-64 gcc-arm-none-eabi git libnewlib-arm-none-eabi libsdl3-dev pkg-config libstdc++-arm-none-eabi-newlib mingw-w64 python3 python3-pip zip
     ```
 
 ### Build

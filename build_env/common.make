@@ -10,8 +10,8 @@
 # ***************************************************************************************
 # ***************************************************************************************
 #
-#	NB: Windows SDL2 is hard coded, C:\SDL2 should contain the four directories
-# 	(bin include etc.) unpacked from the archived mingw version of SDL.
+#	NB: Windows SDL3 is hard coded, C:\SDL3 should contain the directories (bin include
+# 	lib etc.) of x86_64-w64-mingw32 in the archived mingw version of SDL3.
 #
 ifeq ($(OS),Windows_NT)
 CCOPY = copy
@@ -21,12 +21,12 @@ CDELQ = >NUL
 CMAKEDIR = md
 APPSTEM = .exe
 S = \\
-SDLDIR = C:\\sdl2
-CXXFLAGS = -I$(SDLDIR)$(S)include$(S)SDL2 -I . -fno-stack-protector -w -Wl,-subsystem,windows -DSDL_MAIN_HANDLED -std=c++17
+SDLDIR = C:\\sdl3
+CXXFLAGS = -I$(SDLDIR)$(S)include -I . -fno-stack-protector -w -Wl,-subsystem,windows -DSDL_MAIN_HANDLED -std=c++17
 LDFLAGS = -lmingw32
-SDL_LDFLAGS = -L$(SDLDIR)$(S)lib -lSDL2 -lSDL2main -static-libstdc++ -static-libgcc
+SDL_LDFLAGS = -L$(SDLDIR)$(S)lib -lSDL3 -static-libstdc++ -static-libgcc
 OSNAME = windows
-EXTRAFILES = libwinpthread-1.dll  SDL2.dll
+EXTRAFILES = libwinpthread-1.dll  SDL3.dll
 PYTHON = python
 TOUCH =
 PICO_SDK_PATH=<somewhere, god alone knows>
@@ -50,8 +50,8 @@ CMAKE = make
 TOUCH = touch
 APPSTEM =
 S = /
-SDL_CFLAGS = $(shell sdl2-config --cflags)
-SDL_LDFLAGS = $(shell sdl2-config --libs)
+SDL_CFLAGS = $(shell pkg-config --cflags sdl3)
+SDL_LDFLAGS = $(shell pkg-config --libs sdl3)
 LDFLAGS = 
 
 else
@@ -69,8 +69,8 @@ CMAKEDIR = mkdir -p
 CMAKE = make
 APPSTEM =
 S = /
-SDL_CFLAGS = $(shell sdl2-config --cflags)
-SDL_LDFLAGS = $(shell sdl2-config --libs)
+SDL_CFLAGS = $(shell pkg-config --cflags sdl3)
+SDL_LDFLAGS = $(shell pkg-config --libs sdl3)
 LDFLAGS = 
 TOUCH = touch
 

@@ -765,19 +765,20 @@ void DSPWarnHandler(uint8_t group,uint8_t func) {
 // ***************************************************************************************
 
 void HWUpdateMouse(void) {
-	int x,y;
+	float fx,fy;
 	SDL_Rect r;
 	int xScale,yScale,xWidth,yWidth;
 
-	Uint32 sbut = SDL_GetMouseState(&x,&y);
+	SDL_MouseButtonFlags sbut = SDL_GetMouseState(&fx,&fy);
+	int x = (int)fx,y = (int)fy;
 	DGBXGetActiveDisplayInfo(&r,&xScale,&yScale,&xWidth,&yWidth);
 
 	if (x >= r.x && y >= r.y && x < r.x+r.w && y < r.y+r.h) {
 		x = (x - r.x) / xScale;y = (y - r.y) / yScale;
 		int buttons = 0;
-		if (sbut & SDL_BUTTON(1)) buttons |= 0x1;
-		if (sbut & SDL_BUTTON(3)) buttons |= 0x2;
-		if (sbut & SDL_BUTTON(2)) buttons |= 0x4;
+		if (sbut & SDL_BUTTON_LMASK) buttons |= 0x1;
+		if (sbut & SDL_BUTTON_RMASK) buttons |= 0x2;
+		if (sbut & SDL_BUTTON_MMASK) buttons |= 0x4;
 		// printf("%x %x %x\n",buttons,x,y);
 		MSESetPosition(x & 0xFFFF,y & 0xFFFF);
 		MSEUpdateButtonState(buttons & 0xFF);
