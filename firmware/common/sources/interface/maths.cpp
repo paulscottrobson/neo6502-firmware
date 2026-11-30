@@ -191,7 +191,7 @@ static bool _MATHStringToFloatChecked(const char *szBuffer,float *pfResult) {
 }
 
 void MATHConvertStringToNumber(uint8_t *command) {
-	char szBuffer[32];	
+	static char szBuffer[256];  											// Room for any length-prefixed string (max 255)
 	float f1;
 	uint8_t *mem = cpuMemory + command[8] + (command[9] << 8); 					// From here.
 	memcpy(szBuffer,mem+1,*mem);												// Make ASCIIZ string
@@ -228,5 +228,6 @@ void MATHConvertNumberToString(uint8_t *command) {
 //
 //		Date 		Revision
 //		==== 		========
+//		30-11-26 	String->number buffer was 32 bytes, overflowed on long strings.
 //
 // ***************************************************************************************
