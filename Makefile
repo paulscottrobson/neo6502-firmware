@@ -83,6 +83,9 @@ macos: emulator-deps-nix
 	$(MAKE) -B -C emulator emacos
 	$(MAKE) -B -C examples release
 
+
+
+
 # ***************************************************************************************
 #
 # Verify that dependencies are installed
