@@ -7,6 +7,9 @@ on:
 jobs:
   release_linux:
     runs-on: ubuntu-latest
+    env:
+      # Allow Pico SDK sub-projects that declare cmake_minimum_required < 3.5 to build with CMake 4
+      CMAKE_POLICY_VERSION_MINIMUM: "3.5"
     steps:
       - uses: actions/checkout@v3
         with:
