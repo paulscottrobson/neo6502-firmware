@@ -45,12 +45,11 @@ static void GFXFindControllers(void);
 
 void GFXOpenWindow(const char *title,int width,int height,int colour) {
 
-	if (SDL_Init(SDL_INIT_VIDEO|SDL_INIT_AUDIO|SDL_INIT_GAMECONTROLLER) < 0)	{	// Try to initialise SDL Video and Audio
+	if (!SDL_Init(SDL_INIT_VIDEO|SDL_INIT_AUDIO|SDL_INIT_GAMEPAD))	{	// Try to initialise SDL Video and Audio
 		exit(printf( "SDL could not initialize! SDL_Error: %s\n", SDL_GetError()));
 	}
 
-	mainWindow = SDL_CreateWindow(title, SDL_WINDOWPOS_UNDEFINED, 					// Try to create a window
-							SDL_WINDOWPOS_UNDEFINED, width,height, SDL_WINDOW_SHOWN );
+	mainWindow = SDL_CreateWindow(title, width, height, 0);						// Try to create a window
 	if (mainWindow == NULL) {
 		exit(printf( "Window could not be created! SDL_Error: %s\n", SDL_GetError() ));
 	}
@@ -65,7 +64,7 @@ void GFXOpenWindow(const char *title,int width,int height,int colour) {
 	SOUNDOpen();
 	SOUNDPlay();
 
-	SDL_ShowCursor(SDL_DISABLE);                                                    // Hide mouse cursor
+	SDL_HideCursor();																// Hide mouse cursor
 }
 
 // *******************************************************************************************************************************
@@ -83,41 +82,45 @@ void GFXStart(void) {
 		_GFXMainLoop(NULL);
 	}
 	SOUNDStop();
-	SDL_CloseAudio();
+	SOUNDClose();
 }
 
 static void _GFXMainLoop(void *arg) {
 	SDL_Event event;
 	while (SDL_PollEvent(&event)) {													// While events in event queue.
-		if (event.type == SDL_KEYDOWN && event.key.keysym.sym == SDLK_ESCAPE) {		// Exit if ESC pressed.
-			int ctrl = ((SDL_GetModState() & KMOD_LCTRL) != 0);						// If control pressed
+		if (event.type == SDL_EVENT_KEY_DOWN && event.key.key == SDLK_ESCAPE) {		// Exit if ESC pressed.
+			int ctrl = ((SDL_GetModState() & SDL_KMOD_LCTRL) != 0);						// If control pressed
 			if (CPUUseDebugKeys() == 0) ctrl = (ctrl == 0);							// Debugger in use, ESC on its own
 			if (ctrl) isRunning = 0; 												// Exit
 		}
-		if (event.type == SDL_KEYDOWN || event.type == SDL_KEYUP) {					// Handle other keys.
-			_GFXUpdateKeyRecord(event.key.keysym.sym,event.type == SDL_KEYDOWN);
-			HWQueueKeyboardEvent(event.key.keysym.scancode,event.type == SDL_KEYDOWN);
+		if (event.type == SDL_EVENT_KEY_DOWN || event.type == SDL_EVENT_KEY_UP) {					// Handle other keys.
+			_GFXUpdateKeyRecord(event.key.key,event.type == SDL_EVENT_KEY_DOWN);
+			HWQueueKeyboardEvent(event.key.scancode,event.type == SDL_EVENT_KEY_DOWN);
 		}
-		if (event.type == SDL_MOUSEMOTION || event.type == SDL_MOUSEBUTTONDOWN 		// Mouse button/position  update
-														|| event.type == SDL_MOUSEBUTTONUP) {
+		if (event.type == SDL_EVENT_MOUSE_MOTION || event.type == SDL_EVENT_MOUSE_BUTTON_DOWN 		// Mouse button/position  update
+														|| event.type == SDL_EVENT_MOUSE_BUTTON_UP) {
 			HWUpdateMouse();
 		}
-		if (event.type == SDL_MOUSEWHEEL) {  									// Handle scroll wheel events.
-			int dy = event.wheel.y;
-			if (event.wheel.type == SDL_MOUSEWHEEL_FLIPPED) dy = -dy;
-			MSEUpdateScrollWheel(dy);
+		if (event.type == SDL_EVENT_MOUSE_WHEEL) {  								// Handle scroll wheel events.
+			static float wheelTotal = 0;											// SDL3 wheel steps are fractional
+			float y = event.wheel.y;												// (e.g. smooth scrolling) so add
+			if (event.wheel.direction == SDL_MOUSEWHEEL_FLIPPED) y = -y;			// them up and pass on whole steps.
+			wheelTotal += y;
+			int dy = (int)wheelTotal;
+			wheelTotal -= dy;
+			if (dy != 0) MSEUpdateScrollWheel(dy);
 		}
-		if (event.type == SDL_QUIT) {  												// GUI hardware.
+		if (event.type == SDL_EVENT_QUIT) {  												// GUI hardware.
 			isRunning = 0;
 		}
-		if (event.type == SDL_WINDOWEVENT) {  										// Window resized, moved etc.
-			mainSurface = SDL_GetWindowSurface(mainWindow);							// Surface may now be invalid (Wayland, sdl2-compat).
+		if (event.type >= SDL_EVENT_WINDOW_FIRST && event.type <= SDL_EVENT_WINDOW_LAST) {	// Window resized, moved etc.
+			mainSurface = SDL_GetWindowSurface(mainWindow);							// Surface may now be invalid (e.g. Wayland).
 		}
 	}
-	SDL_FillRect(mainSurface, NULL, 												// Draw the background.
-						SDL_MapRGB(mainSurface->format, RED(background),GREEN(background),BLUE(background)));
+	SDL_FillSurfaceRect(mainSurface, NULL, 											// Draw the background.
+						SDL_MapSurfaceRGB(mainSurface, RED(background),GREEN(background),BLUE(background)));
 	int render = GFXXRender(mainSurface);											// Ask app to render state
-	if (render && SDL_UpdateWindowSurface(mainWindow) != 0) {						// And update the main window.
+	if (render && !SDL_UpdateWindowSurface(mainWindow)) {						// And update the main window.
 		mainSurface = SDL_GetWindowSurface(mainWindow);								// Failed, reacquire the stale surface.
 	}
 }
@@ -159,7 +162,7 @@ void GFXCloseWindow(void) {
 // *******************************************************************************************************************************
 
 void GFXRectangle(SDL_Rect *rc,int colour) {
-	SDL_FillRect(mainSurface,rc,SDL_MapRGB(mainSurface->format,RED(colour),GREEN(colour),BLUE(colour)));
+	SDL_FillSurfaceRect(mainSurface,rc,SDL_MapSurfaceRGB(mainSurface,RED(colour),GREEN(colour),BLUE(colour)));
 }
 
 // *******************************************************************************************************************************
@@ -172,12 +175,12 @@ void GFXRectangle(SDL_Rect *rc,int colour) {
 
 void GFXCharacter(int xc,int yc,int character,int size,int colour,int back) {
 
-	Uint32 col = SDL_MapRGB(mainSurface->format,RED(colour),GREEN(colour),BLUE(colour));				
+	Uint32 col = SDL_MapSurfaceRGB(mainSurface,RED(colour),GREEN(colour),BLUE(colour));				
 	SDL_Rect rc;
 	if (back >= 0) {
-		Uint32 col2 = SDL_MapRGB(mainSurface->format,RED(back),GREEN(back),BLUE(back));				
+		Uint32 col2 = SDL_MapSurfaceRGB(mainSurface,RED(back),GREEN(back),BLUE(back));				
 		rc.x = xc-size/2;rc.y = yc-size/2;rc.w = 6 * size;rc.h = 8*size;
-		SDL_FillRect(mainSurface,&rc,col2);
+		SDL_FillSurfaceRect(mainSurface,&rc,col2);
 	}
 	if (character < 32 || character >= 128) character = '?';						// Unknown character
 	character = character - 32;														// First font item is $20 (Space)
@@ -187,7 +190,7 @@ void GFXCharacter(int xc,int yc,int character,int size,int colour,int back) {
 		for (int y = 0;y < 7;y++) {													// 7 Down
 			rc.y = yc + y * size;
 			if (fontdata[character*5+x] & (0x01 << y)) {							// Is bit set ? (note inversion)
-				SDL_FillRect(mainSurface,&rc,col);									// If so, draw the pixel
+				SDL_FillSurfaceRect(mainSurface,&rc,col);									// If so, draw the pixel
 			}
 		}
 	}
@@ -274,13 +277,13 @@ static int keyTable[] = {
 	GFXKEY_F6,SDLK_F6, GFXKEY_F7,SDLK_F7, GFXKEY_F8,SDLK_F8, GFXKEY_F9,SDLK_F9, 
 	GFXKEY_F10,SDLK_F10, GFXKEY_F11,SDLK_F11, GFXKEY_F12,SDLK_F12,
 
-	'A',SDLK_a, 'B',SDLK_b, 'C',SDLK_c, 'D',SDLK_d, 'E',SDLK_e, 'F',SDLK_f, 'G',SDLK_g, 'H',SDLK_h, 'I',SDLK_i,
-	'J',SDLK_j, 'K',SDLK_k, 'L',SDLK_l, 'M',SDLK_m, 'N',SDLK_n, 'O',SDLK_o, 'P',SDLK_p, 'Q',SDLK_q, 'R',SDLK_r,
-	'S',SDLK_s, 'T',SDLK_t, 'U',SDLK_u, 'V',SDLK_v, 'W',SDLK_w, 'X',SDLK_x, 'Y',SDLK_y, 'Z',SDLK_z,
+	'A',SDLK_A, 'B',SDLK_B, 'C',SDLK_C, 'D',SDLK_D, 'E',SDLK_E, 'F',SDLK_F, 'G',SDLK_G, 'H',SDLK_H, 'I',SDLK_I,
+	'J',SDLK_J, 'K',SDLK_K, 'L',SDLK_L, 'M',SDLK_M, 'N',SDLK_N, 'O',SDLK_O, 'P',SDLK_P, 'Q',SDLK_Q, 'R',SDLK_R,
+	'S',SDLK_S, 'T',SDLK_T, 'U',SDLK_U, 'V',SDLK_V, 'W',SDLK_W, 'X',SDLK_X, 'Y',SDLK_Y, 'Z',SDLK_Z,
 
 	'0',SDLK_0, '1',SDLK_1, '2',SDLK_2, '3',SDLK_3, '4',SDLK_4, '5',SDLK_5, '6',SDLK_6, '7',SDLK_7, '8',SDLK_8, '9',SDLK_9,
 
-	'-',SDLK_MINUS,'\\',SDLK_BACKSLASH,'@',SDLK_QUOTE,'[',SDLK_LEFTBRACKET,']',SDLK_RIGHTBRACKET,';',SDLK_SEMICOLON,':',SDLK_COLON,
+	'-',SDLK_MINUS,'\\',SDLK_BACKSLASH,'@',SDLK_APOSTROPHE,'[',SDLK_LEFTBRACKET,']',SDLK_RIGHTBRACKET,';',SDLK_SEMICOLON,':',SDLK_COLON,
 	'.',SDLK_PERIOD,',',SDLK_COMMA,'/',SDLK_SLASH,'#',SDLK_HASH,'=',SDLK_EQUALS,' ',SDLK_SPACE,
 
 -1 };
@@ -399,7 +402,7 @@ int  GFXToASCII(int ch,int applyModifiers) {
 // *******************************************************************************************************************************
 
 int GFXTimer(void) {
-	return SDL_GetTicks();
+	return (int)SDL_GetTicks();
 }
 
 // *******************************************************************************************************************************
@@ -420,18 +423,18 @@ int GFXControllerCount(void) {
 
 unsigned int GFXReadController(int id) {
 	int bitPattern = 0;
-	Sint16 dx = SDL_JoystickGetAxis(controllers[id],0);
+	Sint16 dx = SDL_GetJoystickAxis(controllers[id],0);
 	if (abs(dx) >= 1024) {
 		bitPattern |= (dx < 0) ? 0x01:0x02;
 	}
-	Sint16 dy = SDL_JoystickGetAxis(controllers[id],1);
+	Sint16 dy = SDL_GetJoystickAxis(controllers[id],1);
 	if (abs(dy) >= 1024) {
 		bitPattern |= (dy < 0) ? 0x04:0x08;
 	}
-	int buttons = SDL_JoystickNumButtons(controllers[id]);
+	int buttons = SDL_GetNumJoystickButtons(controllers[id]);
 	buttons = (buttons >= 4) ? 4 : buttons;
 	for (int b = 0;b < buttons;b++) {
-		if (SDL_JoystickGetButton(controllers[id],b)) {
+		if (SDL_GetJoystickButton(controllers[id],b)) {
 			bitPattern |= (0x10 << b);
 		}
 	}
@@ -446,13 +449,16 @@ unsigned int GFXReadController(int id) {
 
 static void GFXFindControllers(void) {
  	controllerCount = 0;  															// Discover controllers. 
-	for (int i = 0; i < SDL_NumJoysticks(); i++) {
+	int count = 0;
+	SDL_JoystickID *ids = SDL_GetJoysticks(&count);
+	for (int i = 0; ids != NULL && i < count; i++) {
 		if (controllerCount < MAX_CONTROLLERS) {
-    		controllers[controllerCount] = SDL_JoystickOpen(i);
+    		controllers[controllerCount] = SDL_OpenJoystick(ids[i]);
     		if (controllers[controllerCount] == NULL) {
     			exit(printf("Failed to open controller %d\n",i));
     		}
     		controllerCount++;
 		}
 	}
+	SDL_free(ids);
 }

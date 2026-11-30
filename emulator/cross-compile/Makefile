@@ -31,16 +31,18 @@ SOURCES = 	$(FRASRC)main.cpp $(FRASRC)gfx.cpp $(FRASRC)debugger.cpp $(FRASRC)bee
   			
 INCLUDES= -I ../include -I ../framework -I .. -I $(COMDIR)include
 
-all: x86_64-w64-mingw32/bin/sdl2-config
-	x86_64-w64-mingw32-g++ -std=c++17 -Wall -fpermissive -Wno-sign-compare -Wno-unused-function -D IBMPC -D INCLUDE_DEBUGGING_SUPPORT -o neo.exe $(SOURCES) $(INCLUDES) `x86_64-w64-mingw32/bin/sdl2-config --cflags --static-libs` -static-libgcc -static-libstdc++ 
+SDL = x86_64-w64-mingw32
+
+all: $(SDL)/bin/SDL3.dll
+	x86_64-w64-mingw32-g++ -std=c++17 -Wall -fpermissive -Wno-sign-compare -Wno-unused-function -D IBMPC -D INCLUDE_DEBUGGING_SUPPORT -o neo.exe $(SOURCES) $(INCLUDES) -I $(SDL)/include $(SDL)/lib/libSDL3.dll.a -mwindows -static-libgcc -static-libstdc++ -static
 	$(CDEL) neowin.zip
-	zip neowin.zip neo.exe
+	zip -j neowin.zip neo.exe $(SDL)/bin/SDL3.dll
 
 #
-#		The SDL2 MinGW development files are downloaded (and checked) rather than kept
-#		in the repository.
+#		The SDL3 MinGW development files are downloaded (and checked) rather than kept
+#		in the repository. SDL3 is only supplied as a DLL, which has to go with neo.exe.
 #
-x86_64-w64-mingw32/bin/sdl2-config:
+$(SDL)/bin/SDL3.dll:
 	$(PYTHON) getsdl.py
 
 run: 
