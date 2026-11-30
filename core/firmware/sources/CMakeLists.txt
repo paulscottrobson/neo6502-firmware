@@ -4,7 +4,6 @@ set(STORAGE_TYPE "USB" CACHE STRING "Sets your storage type. Can be USB or SDCAR
 
 if (DEFINED ENV{PICO_FATFS_PATH})
     set(no-os-fatfs-sd-spi-rpi-pico_SOURCE_DIR $ENV{PICO_FATFS_PATH})
-    set(no-os-fatfs-sd-spi-rpi-pico_BINARY_DIR "_deps/no-os-fatfs-sd-spi-rpi-pico-build")
 else()
     FetchContent_Declare(
         no-OS-FatFS-SD-SPI-RPi-Pico
@@ -51,7 +50,7 @@ elseif(STORAGE_TYPE STREQUAL "SDCARD")
     message("Building for SDCARD Storage")
     target_sources(firmware PRIVATE hardware/storage/sdcard_storage.cpp )
     target_link_libraries(firmware FatFs_SPI)
-    add_subdirectory(${no-os-fatfs-sd-spi-rpi-pico_SOURCE_DIR}/FatFs_SPI ${no-os-fatfs-sd-spi-rpi-pico_BINARY_DIR})
+    add_subdirectory(${no-os-fatfs-sd-spi-rpi-pico_SOURCE_DIR}/FatFs_SPI ${CMAKE_BINARY_DIR}/_deps/fatfs-build) # this build's own directory
 else()
     message(FATAL_ERROR "You need to set STORAGE_TYPE!")
 endif()

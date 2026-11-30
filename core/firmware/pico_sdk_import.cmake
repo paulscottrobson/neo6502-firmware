@@ -34,14 +34,14 @@ if (NOT PICO_SDK_PATH)
             FetchContent_Declare(
                     pico_sdk
                     GIT_REPOSITORY https://github.com/raspberrypi/pico-sdk
-                    GIT_TAG 2.3.1
+                    GIT_TAG 079c6f39023649b154152db30f1d781e884879bc # 2.3.1
                     GIT_SUBMODULES_RECURSE FALSE
             )
         else ()
             FetchContent_Declare(
                     pico_sdk
                     GIT_REPOSITORY https://github.com/raspberrypi/pico-sdk
-                    GIT_TAG 2.3.1
+                    GIT_TAG 079c6f39023649b154152db30f1d781e884879bc # 2.3.1
             )
         endif ()
 

@@ -36,6 +36,12 @@ SRCDIR = $(CORDIR)kernel$(S)
 COMDIR = $(CORDIR)firmware$(S)common$(S)
 CSCRIPTS = $(CORDIR)basic$(S)scripts
 #
+#		Write a generated file only if it changed : <generator> | $(UPDATE) <target>,
+#		or $(UPDATE) <target> <source> to copy. Unchanged files keep their timestamps,
+#		so nothing that depends on them is rebuilt.
+#
+UPDATE = $(PYTHON) $(BUILDENV)update_file.py
+#
 #		Current applications.
 # 
 ASSEMBLER = 64tass -q -b --mr65c02 -Wall
