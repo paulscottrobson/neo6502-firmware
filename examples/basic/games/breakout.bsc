@@ -89,7 +89,7 @@ endproc
 '
 proc DrawDigit(x,d)
 	x = x * 18
-	rect solid ink blue from x,1 to x+17,21
+	rect solid ink 4 from x,1 to x+17,21
 	text chr$(d+192) ink 15 dim 3 to x,1
 endproc
 '
@@ -151,7 +151,7 @@ endproc
 proc RemoveBrick(x,y)
 	brick(x,y) = 0:brickRemoved = brickRemoved+1
 	x = x * 16 + frameWidth:y = yCentre(y)-brickHeight\2
-	rect solid ink 0 from x,y to x+15,y+brickHeight
+	rect solid ink 0 from x,y to x+15,y+brickHeight-1
 endproc
 '
 '		Check hit ball

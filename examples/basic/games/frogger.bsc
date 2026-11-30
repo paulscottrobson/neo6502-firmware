@@ -74,7 +74,7 @@ proc ResetPlayer()
 	dead = False
 	rect solid ink 0 from 0,224 to 319,239
 	for i = 0 to lives-1:image $80 to i * 20 + 4,224:next
-	repeat:i = joypad(dx,dy):until dx|dy = 0
+	repeat:i = joypad(dx,dy):until (dx|dy) = 0
 endproc
 '
 '		Animate the next lane
@@ -101,7 +101,7 @@ proc MovePlayer()
 		if yIncrement < 0 then score = score+10:call DrawScore()
 		if xIncrement|yIncrement then movesLeft = 4:sound 0,220,10,15
 	endif
-	xPlayer = xPlayer + xIncrement:yPlayer = yPlayer+yIncrement
+	xPlayer = xPlayer + xIncrement:yPlayer = min(yPlayer+yIncrement,yPos(0)+16): ' can't go below the start
 	if xPlayer < 8  | xPlayer > 312 then dead = true
 	if movesLeft > 0 then movesLeft = movesLeft-1
 	sprite 0 image cGraphic to xPlayer,yPlayer+8
@@ -169,18 +169,20 @@ endproc
 '		Check Reached Home
 '
 proc CheckHome()
-	local i,ok:ok = false
+	local i,h:h = -1
 	for i = 0 to 4
-		if abs(xPlayer-xHome(i)) < 16
-			image $80 frame to xHome(i)-8,yPos(9)-16:ok = true
-			freeHomes = freeHomes-1:xHome(i) = -999
-			score = score + 50:call DrawScore()	
-			if freeHomes = 0 then complete = true
-			call ResetPlayer()
-			sfx 0,8
-		endif
+		if abs(xPlayer-xHome(i)) < 16 then h = i
 	next
-	if ok = 0 then dead = true
+	if h < 0
+		dead = true
+	else
+		image $80 frame to xHome(h)-8,yPos(9)-16
+		freeHomes = freeHomes-1:xHome(h) = -999
+		score = score + 50:call DrawScore()
+		if freeHomes = 0 then complete = true
+		call ResetPlayer()
+		sfx 0,8
+	endif
 endproc
 '
 '		Animate turtle
