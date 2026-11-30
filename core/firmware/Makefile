@@ -17,7 +17,7 @@ else
 include ../environment/common.make
 endif
 
-BINARY = firmware
+TARGET = firmware
 #
 #		Can be SDCARD or USB. Each has its own build directory (build/sdcard, build/usb),
 #		so switching between them, or building both, only recompiles what changed.
@@ -66,12 +66,17 @@ prelim: kernel
 # ***************************************************************************************
 
 BUILDDIR = build$(S)$(if $(filter SDCARD,$(STORAGE)),sdcard,usb)
+#
+#		The built ELF, without the .elf suffix - used by upload (UPCOMMANDS in common.make).
+#		Always '/' : it ends up inside an openocd Tcl string, where '\' is an escape.
+#
+BINARY = build/$(if $(filter SDCARD,$(STORAGE)),sdcard,usb)/sources/$(TARGET)
 
 build: prelim always
 	cmake -B $(BUILDDIR) -DSTORAGE_TYPE=$(STORAGE)
 	cmake --build $(BUILDDIR) --parallel
-	$(CCOPY) $(BUILDDIR)$(S)sources$(S)$(BINARY).elf .
-	$(CCOPY) $(BUILDDIR)$(S)sources$(S)$(BINARY).uf2 .
+	$(CCOPY) $(BUILDDIR)$(S)sources$(S)$(TARGET).elf .
+	$(CCOPY) $(BUILDDIR)$(S)sources$(S)$(TARGET).uf2 .
 
 # ***************************************************************************************
 #
@@ -123,11 +128,11 @@ dual: prelim always pythonapps
 	cmake -B $(SDDIR) -DSTORAGE_TYPE=SDCARD
 	cmake -B $(USBDIR) -DSTORAGE_TYPE=USB
 	cmake --build $(SDDIR) --parallel
-	$(CCOPY) $(SDDIR)$(S)sources$(S)$(BINARY).elf $(BINDIR)$(BINARY)_sd.elf
-	$(CCOPY) $(SDDIR)$(S)sources$(S)$(BINARY).uf2 $(BINDIR)$(BINARY)_sd.uf2
+	$(CCOPY) $(SDDIR)$(S)sources$(S)$(TARGET).elf $(BINDIR)$(TARGET)_sd.elf
+	$(CCOPY) $(SDDIR)$(S)sources$(S)$(TARGET).uf2 $(BINDIR)$(TARGET)_sd.uf2
 	cmake --build $(USBDIR) --parallel
-	$(CCOPY) $(USBDIR)$(S)sources$(S)$(BINARY).elf $(BINDIR)$(BINARY)_usb.elf
-	$(CCOPY) $(USBDIR)$(S)sources$(S)$(BINARY).uf2 $(BINDIR)$(BINARY)_usb.uf2
+	$(CCOPY) $(USBDIR)$(S)sources$(S)$(TARGET).elf $(BINDIR)$(TARGET)_usb.elf
+	$(CCOPY) $(USBDIR)$(S)sources$(S)$(TARGET).uf2 $(BINDIR)$(TARGET)_usb.uf2
 
 pythonapps:
 	$(CMAKEDIR) build
