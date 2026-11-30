@@ -2,7 +2,7 @@
 # *******************************************************************************************
 #
 #		Name : 		Makefile
-#		Purpose :	Build Emulator
+#		Purpose :	Build Emulator (the build itself is done by CMake, see CMakeLists.txt)
 #		Date :		22nd November 2023
 #		Author : 	Paul Robson (paul@robsons.org.uk)
 #
@@ -16,21 +16,21 @@ include ../build_env/common.make
 endif
 
 APPNAME = neo$(APPSTEM)
-FIRMDIR = $(ROOTDIR)firmware$(S)
-IMPSRC = $(COMDIR)sources$(S)interface$(S)
-COMMONSOURCES = $(wildcard $(IMPSRC)*.cpp)
-COMMONOBJECTS = $(subst .cpp,.o,$(COMMONSOURCES))
 
-SOURCES = 	src$(S)core$(S)sys_processor.o src$(S)core$(S)hardware.o src$(S)framework$(S)beeper.o \
-			src$(S)framework$(S)main.o src$(S)framework$(S)gfx.o src$(S)framework$(S)debugger.o \
-			src$(S)core$(S)sys_debugger.o  \
-			src$(S)core$(S)6502.o \
-			src$(S)core$(S)serial_tcp.o \
-			$(COMMONOBJECTS)
+#
+#		Native build : Linux, macOS, or Windows with SDL3 in C:\SDL3 (see common.make)
+#
+NATIVEDIR = build$(S)native
+ifeq ($(OS),Windows_NT)
+NATIVEOPTS = -G "MinGW Makefiles" -DCMAKE_PREFIX_PATH=$(SDLDIR)
+endif
+#
+#		Windows cross compile (MinGW-w64). CMake downloads the SDL3 MinGW package.
+#
+WINDIR = build$(S)windows
+WINOPTS = -DCMAKE_TOOLCHAIN_FILE=cmake$(S)mingw-w64-x86_64.cmake
 
-CC = g++
-
-.PHONY: all clean emulator prebuild release run
+.PHONY: all clean emulator windows prelim release elinux emacos ewindows run srun krun kernel
 
 all: emulator
 
@@ -41,7 +41,7 @@ always:
 #									Run emulator
 #
 # ***************************************************************************************
-	
+
 run: always emulator
 	$(EMULATOR)
 
@@ -50,7 +50,7 @@ run: always emulator
 #									Run sweet16 tester
 #
 # ***************************************************************************************
-	
+
 srun: always emulator
 	$(EMULATOR) sweet sweet-asm/out.bin@C000 run@C000
 
@@ -59,91 +59,53 @@ srun: always emulator
 #						Run emulator with directly built kernel
 #
 # ***************************************************************************************
-	
+
 krun: always kernel emulator
-	$(EMULATOR) $(BINDIR)kernel.bin@FC00 
+	$(EMULATOR) $(BINDIR)kernel.bin@FC00
 
 kernel:
 	$(MAKE) -C ..$(S)kernel
 
 # ***************************************************************************************
 #
-#									Make the emulator
+#							Make the emulator for this machine
 #
 # ***************************************************************************************
 
-emulator: prebuild $(APPNAME)
-	$(CCOPY) $(APPNAME) ..$(S)bin
+emulator:
+	cmake -S . -B $(NATIVEDIR) $(NATIVEOPTS)
+	cmake --build $(NATIVEDIR) --parallel
+	$(CCOPY) $(NATIVEDIR)$(S)$(APPNAME) ..$(S)bin
 
 # ***************************************************************************************
 #
-#								Clear all object files								
+#					Cross compile the Windows emulator (neo.exe + SDL3.dll)
 #
 # ***************************************************************************************
 
-clearobj:
-	$(CDEL) src$(S)core$(S)*.o
-	$(CDEL) src$(S)framework$(S)*.o 
-	
-# ***************************************************************************************
-#
-#								 Build for Windows.
-#
-# ***************************************************************************************
-
-windows: clearobj $(APPNAME)	
-	$(CCOPY) $(APPNAME)	 ..$(S)bin
-	$(MAKE) -B clearobj
+windows:
+	cmake -S . -B $(WINDIR) $(WINOPTS)
+	cmake --build $(WINDIR) --parallel
+	$(CCOPY) $(WINDIR)$(S)neo.exe ..$(S)bin
+	$(CCOPY) $(WINDIR)$(S)SDL3.dll ..$(S)bin
 
 # ***************************************************************************************
 #
-#							Build application / compile files
+#				Generate the firmware headers the emulator is built from
 #
 # ***************************************************************************************
 
-$(APPNAME): $(SOURCES)
-	$(CC) $(SOURCES) $(LDFLAGS) $(SDL_LDFLAGS) -o $@
-
-%.o:%.cpp
-	$(CC) $(CADDRESSES) $(CXXFLAGS) -fpermissive -D IBMPC -D INCLUDE_DEBUGGING_SUPPORT -I cpu -I src$(S)framework -I include -I $(COMDIR)include -c -o $@ $<
-
-always:
+prelim:
+	$(MAKE) -C $(ROOTDIR)firmware prelim
 
 # ***************************************************************************************
 #
-#						Clean & Import interface from firmware
+#										Clean
 #
 # ***************************************************************************************
 
 clean:
-	$(CDEL) $(APPNAME) 
-	$(CDEL) src$(S)*.o 
-	$(CDEL) src$(S)core$(S)*.o 
-	$(CDEL) src$(S)framework$(S)*.o
-	$(CDEL) 6502$(S)*.*
-	$(CDEL) $(IMPSRC)*.o
-
-
-# ***************************************************************************************
-#
-#						Prebuild stuff, generating files & tables		
-#
-# ***************************************************************************************
-
-prebuild:
-	$(CMAKEDIR) 6502
-	$(MAKE) -C processor
-	$(PYTHON) scripts$(S)mapper.py >include$(S)hid2sdl.h
-	$(CCOPY) $(BINDIR)*_binary.h include
-
-# ***************************************************************************************
-#
-#								Force firmware rebuild		
-#
-# ***************************************************************************************
-
-fwbuild:
-	$(MAKE) -B -C $(FIRMWARE)
+	cmake -E rm -rf build
 
 # ***************************************************************************************
 #
@@ -151,33 +113,15 @@ fwbuild:
 #
 # ***************************************************************************************
 
-release:
-		$(MAKE) -C $(ROOTDIR)firmware prelim
-		$(MAKE) -B clean
-		$(MAKE) -B emulator
-		$(CDEL) neolinux.zip
-		zip neolinux.zip neo
-		$(MAKE) -B -C cross-compile
+release: prelim
+	cmake -E rm -rf build
+	$(MAKE) emulator
+	$(MAKE) windows
 
-# ***************************************************************************************
-#
-#						Make emulator
-#
-# ***************************************************************************************
+elinux emacos: prelim
+	cmake -E rm -rf $(NATIVEDIR)
+	$(MAKE) emulator
 
-elinux:
-		$(MAKE) -C $(ROOTDIR)firmware prelim
-		$(MAKE) -B clean
-		$(MAKE) -B emulator
-
-emacos:
-		$(MAKE) -C $(ROOTDIR)firmware prelim
-		$(MAKE) -B clean
-		$(MAKE) -B prebuild
-		$(MAKE) -B emulator
-
-ewindows: 
-		$(MAKE) -C $(ROOTDIR)firmware prelim
-		$(MAKE) -B clean
-		$(MAKE) -B prebuild
-		$(MAKE) -B -C cross-compile
+ewindows: prelim
+	cmake -E rm -rf $(WINDIR)
+	$(MAKE) windows
