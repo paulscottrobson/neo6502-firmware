@@ -3,14 +3,15 @@ Firmware and emulators for the Neo6502 retro-computer
 
 ## The home page
 
-All the documentation currently resides at.
+The main documentation is at:
 
 - http://www.neo6502.com
 
 ## Releases
 
-The release tarballs contain pre-built firmware, emulators for windows and *nixes,
-scripts, utilities, documentation, and examples/demos of BASIC, C, and assembly programs.
+The release zips contain pre-built firmware, emulators for Windows and *nixes,
+scripts, utilities, the API reference (`api-listing.md`), the kernel include file for
+assembly programs (`neo6502.inc`), and examples/demos of BASIC, C, and assembly programs.
 
 - https://github.com/paulscottrobson/neo6502-firmware/releases
 
@@ -46,8 +47,9 @@ $ export PICO_FATFS_PATH=/path/to/picofatfs_sources
 - 'arm-none-eabi-newlib' (C stdlibs for bare-metal ARM target),
 - '64tass' (6502 assembler)
 - 'cmake'
-- 'libsdl3-dev', 'sdl3', or equivalent (SDL3 development libraries, 3.2 or later), and 'pkg-config'
-- 'python3'
+- 'libsdl3-dev', 'sdl3', or equivalent (SDL3 development libraries, 3.2 or later)
+- 'pkg-config' (only used by `make` to check that SDL3 is installed)
+- 'python3' (needed for the firmware as well as the emulators)
     - 'pillow'
     - 'gitpython'
     - 'pyserial' (not needed at build-time - optional for uploading files via serial port)
@@ -61,7 +63,7 @@ Most distros have the dependencies packaged. Firmware has been successfully buil
   
   * Firmware only:
     ```
-    $ sudo pacman -S arm-none-eabi-gcc arm-none-eabi-newlib cmake
+    $ sudo pacman -S arm-none-eabi-gcc arm-none-eabi-newlib cmake python-gitpython python-pillow
     ```
   * *nix emulator only:
     ```
@@ -79,7 +81,7 @@ Most distros have the dependencies packaged. Firmware has been successfully buil
 * Debian/Ubuntu and other similar distributions (.deb):
   * Firmware only:
     ```
-    $ sudo apt install build-essential cmake gcc-arm-none-eabi libnewlib-arm-none-eabi libstdc++-arm-none-eabi-newlib
+    $ sudo apt install 64tass build-essential cmake gcc-arm-none-eabi libnewlib-arm-none-eabi libstdc++-arm-none-eabi-newlib python3 python3-pip
     ```
   * *nix emulator only:
     ```
@@ -93,6 +95,21 @@ Most distros have the dependencies packaged. Firmware has been successfully buil
     ```
     $ sudo apt install 64tass build-essential cmake g++-mingw-w64-x86-64 gcc-arm-none-eabi git libnewlib-arm-none-eabi libsdl3-dev pkg-config libstdc++-arm-none-eabi-newlib mingw-w64 python3 python3-pip zip
     ```
+  * Then, for any of these, the Python modules:
+    ```
+    $ pip install pillow gitpython
+    ```
+
+* macOS (Homebrew), emulator:
+  ```
+  $ brew install 64tass cmake pkg-config python sdl3
+  $ pip3 install pillow gitpython
+  ```
+
+* Windows (native build, without WSL): install MinGW-w64, CMake, 64tass and Python, and unpack the
+  `x86_64-w64-mingw32` folder of the SDL3 MinGW development package (`SDL3-devel-<version>-mingw.tar.gz`
+  from https://github.com/libsdl-org/SDL/releases) to `C:\SDL3`. The paths are set in
+  `core/environment/windows.make` (`SDLDIR`, and `PYTHON`, which defaults to `c:\Python312\python.exe`).
 
 ### Build
 
@@ -148,6 +165,23 @@ $ python3 core/tests/run_tests.py
 Each test in `core/tests/basic/` is a BASIC program using `ASSERT`. A failing test reports
 the last line that completed. CI runs these after every build.
 
+### Documentation built with the firmware
+
+- `bin/api-listing.md` : the API reference (every group and function), generated from the API
+  definitions in `core/firmware/common/config/`.
+- `bin/neo6502.inc` : the kernel entry points, for assembly programs.
+
+`examples/assembly/neo6502.asm.inc` has named constants for the whole API;
+`python3 core/tests/check_api_include.py` checks it still matches (CI runs this).
+
 ### Uploading Firmware
 
-At the time of writing, to use openocd to upload with CMSIS-DAP v2 (which is Pico based programmers) requires it to be built from source, which often has libusb1 as a dependency (without this it will build).
+The build makes two firmware images in `bin/`: `firmware_usb.uf2` (storage on a USB stick) and
+`firmware_sd.uf2` (storage on an SD card).
+
+* **USB (no programmer needed):** hold the board's BOOT (BOOTSEL) button while connecting it by USB, so the
+  RP2040 appears as a USB drive, then copy the `.uf2` file onto that drive. It restarts with the new firmware.
+* **Debug probe:** `make -C core/firmware run` builds the firmware (USB storage unless `STORAGE=SDCARD` is
+  given) and programs it with OpenOCD and a CMSIS-DAP probe (e.g. a Raspberry Pi Debug Probe);
+  `make -C core/firmware upload` programs the last one built. At the time of writing, OpenOCD often has to
+  be built from source for CMSIS-DAP v2 support, which usually needs libusb1.

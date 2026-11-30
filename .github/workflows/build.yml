@@ -34,6 +34,9 @@ jobs:
     - name: Run BASIC tests (headless emulator)
       run: python3 core/tests/run_tests.py
 
+    - name: Check the example assembly include matches the API
+      run: python3 core/tests/check_api_include.py
+
     - name: 'Upload Artifact'
       uses: actions/upload-artifact@v7
       with:

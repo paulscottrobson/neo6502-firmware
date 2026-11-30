@@ -30,7 +30,7 @@ endif
 WINDIR = build$(S)windows
 WINOPTS = -DCMAKE_TOOLCHAIN_FILE=cmake$(S)mingw-w64-x86_64.cmake
 
-.PHONY: all clean emulator windows prelim release elinux emacos ewindows run srun krun kernel
+.PHONY: all clean emulator windows storage prelim release elinux emacos ewindows run srun krun kernel
 
 all: emulator
 
@@ -72,7 +72,7 @@ kernel:
 #
 # ***************************************************************************************
 
-emulator:
+emulator: storage
 	cmake -S . -B $(NATIVEDIR) $(NATIVEOPTS)
 	cmake --build $(NATIVEDIR) --parallel
 	$(CCOPY) $(NATIVEDIR)$(S)$(APPNAME) $(BINDIR)
@@ -83,11 +83,25 @@ emulator:
 #
 # ***************************************************************************************
 
-windows:
+windows: storage
 	cmake -S . -B $(WINDIR) $(WINOPTS)
 	cmake --build $(WINDIR) --parallel
 	$(CCOPY) $(WINDIR)$(S)neo.exe $(BINDIR)
 	$(CCOPY) $(WINDIR)$(S)SDL3.dll $(BINDIR)
+
+# ***************************************************************************************
+#
+#		Fill the emulator's storage directory (its SD card / USB stick) with the example
+#		games and the default graphics. They are copied from examples/ and core/basic/
+#		rather than kept twice in the repository.
+#
+# ***************************************************************************************
+
+GAMESDIR = $(ROOTDIR)examples$(S)basic$(S)games$(S)
+
+storage:
+	$(CCOPY) $(GAMESDIR)*.* storage
+	$(CCOPY) $(CORDIR)basic$(S)images$(S)graphics.gfx storage
 
 # ***************************************************************************************
 #
