@@ -103,22 +103,34 @@ void DSPReset(void) {
 
 static char szBuffer[81];  
 
+//
+//		Limit a block of size bytes at address so it does not go past the end of the 6502's 64k.
+//
+uint16_t DSPClampSize(uint32_t address,uint32_t size) {
+	uint32_t available = (address < 0x10000) ? 0x10000 - address : 0;
+	return (uint16_t)(size < available ? size : available);
+}
+
 char *DSPGetString(uint8_t *command,uint8_t paramOffset) {
-	uint8_t *mem = cpuMemory+command[paramOffset]+(command[paramOffset+1]<<8);  // From here.
+	uint16_t addr = command[paramOffset]+(command[paramOffset+1]<<8);
+	uint8_t *mem = cpuMemory+addr;  											// From here.
 	uint8_t length = *mem < sizeof(szBuffer)-1 ? *mem : sizeof(szBuffer)-1;  	// Length to copy.
+	length = DSPClampSize(addr+1,length);  										// Not past end of memory.
 	memcpy(szBuffer,mem+1,length);                                              // Make ASCIIZ string
 	szBuffer[length] = '\0';
 	return szBuffer;
 }
 
 std::string DSPGetStdString(uint8_t *command,uint8_t paramOffset) {
-	uint8_t *mem = cpuMemory+command[paramOffset]+(command[paramOffset+1]<<8);  // From here.
-	return std::string((char*)mem+1, *mem);
+	uint16_t addr = command[paramOffset]+(command[paramOffset+1]<<8);
+	uint8_t *mem = cpuMemory+addr;  											// From here.
+	return std::string((char*)mem+1, DSPClampSize(addr+1,*mem));
 }
 
 void DSPSetStdString(uint8_t *command, uint8_t paramOffset, const std::string& value) {
-	uint8_t *mem = cpuMemory+command[paramOffset]+(command[paramOffset+1]<<8);  // From here.
-	*mem = std::min(*mem, (uint8_t)value.size());
+	uint16_t addr = command[paramOffset]+(command[paramOffset+1]<<8);
+	uint8_t *mem = cpuMemory+addr;  											// From here.
+	*mem = std::min((size_t)*mem, std::min(value.size(), (size_t)DSPClampSize(addr+1,255)));
 	memcpy(mem+1, value.data(), *mem);
 }
 
@@ -145,5 +157,6 @@ void DSPSetInt32(uint8_t *command,uint8_t paramOffset,uint32_t value) {
 //      Date        Revision
 //      ====        ========
 //		12-02-24 	Increased buffer size to screen size and truncated to avoid buffer overflow.
+//		30-11-26 	Strings are clipped at the end of 6502 memory.
 //
 // ***************************************************************************************
