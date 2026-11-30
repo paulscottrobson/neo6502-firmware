@@ -726,6 +726,7 @@ int UEXTSPIReadBlock(uint8_t *data,size_t size) {
 
 void ResetSystem(void) {
 	printf("Hardware reset.\n");
+	if (CPUExitOnReset()) CPUExit(); 												// Command line 'exitonreset' (for tests)
 }
 
 // ***************************************************************************************

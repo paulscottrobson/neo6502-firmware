@@ -137,6 +137,17 @@ $ cmake --build emulator/build/windows
 
 The Windows cross build downloads the SDL3 MinGW development package the first time, and puts `SDL3.dll` next to `neo.exe`.
 
+### Tests
+
+After building the emulator, run the BASIC tests headless (no window is opened):
+
+```
+$ python3 tests/run_tests.py
+```
+
+Each test in `tests/basic/` is a BASIC program using `ASSERT`. A failing test reports
+the last line that completed. CI runs these after every build.
+
 ### Uploading Firmware
 
 At the time of writing, to use openocd to upload with CMSIS-DAP v2 (which is Pico based programmers) requires it to be built from source, which often has libusb1 as a dependency (without this it will build).

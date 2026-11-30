@@ -64,6 +64,7 @@ void CPUWriteMemory(WORD16 address,BYTE8 data);
 void CPUEndRun(void);
 void CPULoadBinary(char *fileName);
 void CPUExit(void);
+int CPUExitOnReset(void);
 void CPUSaveArguments(int argc,char *argv[]);
 
 // *******************************************************************************************************************************
