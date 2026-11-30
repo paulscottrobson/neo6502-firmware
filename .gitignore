@@ -73,3 +73,6 @@ basic/tests/__pycache__/testutils.cpython-311.pyc
 .cache
 documents/release/source/api.tex
 *.sublime-*
+
+# Downloaded by emulator/cross-compile/getsdl.py
+emulator/cross-compile/x86_64-w64-mingw32/

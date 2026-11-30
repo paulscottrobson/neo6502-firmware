@@ -31,10 +31,17 @@ SOURCES = 	$(FRASRC)main.cpp $(FRASRC)gfx.cpp $(FRASRC)debugger.cpp $(FRASRC)bee
   			
 INCLUDES= -I ../include -I ../framework -I .. -I $(COMDIR)include
 
-all: 	
+all: x86_64-w64-mingw32/bin/sdl2-config
 	x86_64-w64-mingw32-g++ -std=c++17 -Wall -fpermissive -Wno-sign-compare -Wno-unused-function -D IBMPC -D INCLUDE_DEBUGGING_SUPPORT -o neo.exe $(SOURCES) $(INCLUDES) `x86_64-w64-mingw32/bin/sdl2-config --cflags --static-libs` -static-libgcc -static-libstdc++ 
 	$(CDEL) neowin.zip
 	zip neowin.zip neo.exe
+
+#
+#		The SDL2 MinGW development files are downloaded (and checked) rather than kept
+#		in the repository.
+#
+x86_64-w64-mingw32/bin/sdl2-config:
+	$(PYTHON) getsdl.py
 
 run: 
 	wine neo.exe
