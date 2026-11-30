@@ -10,6 +10,8 @@
  70 cls
  80 print"LINE SPACING?" ; :input s
  90 print"TAIL LENGTH?" ; :input l
+ 95 if l<1 then l=1
+ 96 if l>255 then l=255
 100 print"MULTIPLIER?" ; :input mult
 110 if mult<1 then mult=1
 130 d1=0:d2=1:d3=0:d4=1:' directions

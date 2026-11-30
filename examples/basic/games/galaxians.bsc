@@ -10,6 +10,7 @@ repeat
 	call PlayLevel(level)
 	level = level + 1
 until lives = 0
+end
 '
 '		Play a level.
 '
@@ -162,7 +163,8 @@ endproc
 '		Move attackers.
 '
 proc MoveAttackers()
-	for i = 1 to maxAttackers
+	local i,n
+	for i = 1 to attCount
 		n = attackers(i)
 		if status(n) = 2 
 			xShip(n) = xShip(n) + xiShip(n)
@@ -190,7 +192,7 @@ proc EnemyFire()
 			if i <= attCount then if rand(4) = 0 then xMissile(i) = xShip(attackers(i)):yMissile(i) = yShip(attackers(i))+8
 		else
 			yMissile(i) = yMissile(i)+6:sprite i + 65 image $8B to xMissile(i),yMissile(i)
-			if  yMissile(i) >= yShip then if hit(i+65,64,6) then isHit = true
+			if  yMissile(i) >= yBase-8 then if hit(i+65,64,6) then isHit = true
 		endif
 	next
 endproc
@@ -203,7 +205,7 @@ proc PlayerFire()
 	if yMissile <= 88
 		local x,y
 		x = (xMissile - xCentre + 16*7/2 + 8) \ 16
-		y = (88-yMissile) \ 16
+		y = (88-yMissile+6) \ 12: ' formation rows are 12 pixels apart
 		if x >= 0 & x < 8 & y <= 5
 			call DestroyAlien(x+(5-y)*8,false)
 		endif
@@ -220,7 +222,7 @@ endproc
 '
 proc DestroyAlien(n,isAttacking)
 	if status(n) > 0
-		local s:s = n >> 8
+		local s:s = n >> 3: ' row, 8 ships per row
 		if s >= 3:s = 30:else:s = 60-s*10:endif
 		if isAttacking <> 0 then s = s*2
 		remaining = remaining - 1:status(n) = 0:sprite n hide

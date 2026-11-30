@@ -40,7 +40,7 @@ proc PlayLevel()
 proc Initialise()
 	invBulletCount = 2
 	invMap = alloc(13 * 5 + 3)
-	poke invMap,1:poke invMap+1,13:poke invMap+2,6
+	poke invMap,1:poke invMap+1,13:poke invMap+2,5
 	tilemap invMap,8,0
 	dim colAlive(11),xBullet(invBulletCount),yBullet(invBulletCount)
 	score = 0:highScore = 1000:lives = 3:level = 0
@@ -51,7 +51,8 @@ endproc
 '
 proc DrawScore()
 	text right$("000000"+str$(score),6) ink 7 dim 1 solid to 62,10
-	if score = 0 | score = highScore then text right$("000000"+str$(highScore),6) ink 7 dim 1 to 142,10
+	if score > highScore then highScore = score
+	text right$("000000"+str$(highScore),6) ink 7 dim 1 solid to 142,10
 endproc
 '
 '		Initialise the invaders map and counts
@@ -146,7 +147,7 @@ endproc
 proc MovePlayerBullet()
 	yPBullet = yPBullet - 4
 	if yPBullet > 180 then if point(xPBullet,yPBullet) = 2 then call BreakShield(xPBullet,yPBullet+3):yPBullet = -99
-	if yPBullet > xTop & yPBullet < yTop+80 
+	if yPBullet > yTop & yPBullet < yTop+80 
 		local row,col,pos
 		row = (yPBullet - yTop) >> 4
 		col = (xPBullet - xLeft + 4) >> 4
@@ -213,7 +214,7 @@ proc MoveInvaderBullets()
 			if point(xBullet(i),yBullet(i)) = 2 then call BreakShield(xBullet(i),yBullet(i)):yBullet(i) = -99
 			if yBullet(i) > 235 then yBullet(i) = -99
 			if yBullet(i) > 224 then if abs(xBullet(i)-xPlayer) < 6 then dead = true:sfx 0,19
-			sprite i image ($80+(yBullet(i) >> 2) & 3) to xBullet(i),yBullet(i)
+			sprite i image $80+((yBullet(i) >> 2) & 3) to xBullet(i),yBullet(i)
 		endif
 	next
 endproc

@@ -13,7 +13,6 @@ repeat
 		print "Received ",ch
 	endif
 until false
-next
 end
 
 proc send.message(g,f)
