@@ -31,6 +31,7 @@ static int argumentCount;
 static char **argumentList;
 static bool useDebuggerKeys = false;  												// Use the debugger keys.
 static bool traceMode = false;														// Dump each CPU instruction to stdout.
+static bool exitOnReset = false; 													// System reset (API 1,7) exits the emulator.
 
 WORD16 CPUGetPC(void) {
 	return CPUGetPC65();
@@ -169,6 +170,9 @@ void CPUReset(void) {
 			if (strcmp(command,"trace") == 0) { 									// Dump every CPU instruction to stdout.
 				traceMode = true;
 			}
+			if (strcmp(command,"exitonreset") == 0) { 								// Reset exits, so tests can finish.
+				exitOnReset = true;
+			}
 			if (strlen(command) > 4 && 												// Load .NEO file (case-insensitive
 						strcasecmp(command+strlen(command)-4,".neo") == 0) {	// so FTD.NEO / Foo.Neo also match).
 				CPUReadNeoFile(command);
@@ -187,6 +191,16 @@ void CPUReset(void) {
 
 int CPUUseDebugKeys(void) {
 	return useDebuggerKeys ? 1 : 0;
+}
+
+// *******************************************************************************************************************************
+//
+//					True if a system reset should exit the emulator (headless tests)
+//
+// *******************************************************************************************************************************
+
+int CPUExitOnReset(void) {
+	return exitOnReset ? 1 : 0;
 }
 
 // *******************************************************************************************************************************

@@ -31,6 +31,9 @@ jobs:
     - name: Build
       run: make
 
+    - name: Run BASIC tests (headless emulator)
+      run: python3 tests/run_tests.py
+
     - name: 'Upload Artifact'
       uses: actions/upload-artifact@v7
       with:
