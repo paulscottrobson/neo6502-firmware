@@ -61,7 +61,13 @@ target_compile_definitions(firmware
     PRIVATE PICO_FLASH_SPI_CLKDIV=4
 )
 
-pico_define_boot_stage2(firmware_boot2 ${PICO_SDK_PATH}/src/rp2040/boot_stage2/boot2_generic_03h.S)
+# boot2_generic_03h.S moved from rp2_common to rp2040 in Pico SDK 2.x
+if(EXISTS ${PICO_SDK_PATH}/src/rp2040/boot_stage2/boot2_generic_03h.S)
+    set(BOOT2_SOURCE ${PICO_SDK_PATH}/src/rp2040/boot_stage2/boot2_generic_03h.S)
+else()
+    set(BOOT2_SOURCE ${PICO_SDK_PATH}/src/rp2_common/boot_stage2/boot2_generic_03h.S)
+endif()
+pico_define_boot_stage2(firmware_boot2 ${BOOT2_SOURCE})
 
 target_compile_definitions(firmware_boot2 PRIVATE
 	PICO_FLASH_SPI_CLKDIV=4
