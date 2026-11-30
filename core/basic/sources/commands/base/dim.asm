@@ -81,6 +81,8 @@ DimCreateArray:
 		iny 								; one more than maximum dimension
 		jsr 	MultiplyYA 					; YA = Y x A
 _DCASingle:
+		cpy 	#11 						; 11*256 elements is too big anyway, and checking
+		bcs 	_DCAError 					; here stops x 5 overflowing 16 bits and wrapping round.
 		jsr 	MultiplyYABy5 				; Multiply YA (the number of elements) by 5. 		
 		cpy 	#51 						; always going to be too big (256/5)
 		bcs 	_DCAError
@@ -176,5 +178,6 @@ MultiplyYABy5:
 ;
 ;		Date			Notes
 ;		==== 			=====
+;		30-11-26 		Check element count before x 5, large 2D arrays wrapped.
 ;
 ; ************************************************************************************************
