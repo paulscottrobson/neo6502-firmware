@@ -11,7 +11,7 @@ jobs:
       # Allow Pico SDK sub-projects that declare cmake_minimum_required < 3.5 to build with CMake 4
       CMAKE_POLICY_VERSION_MINIMUM: "3.5"
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Install dependencies
@@ -40,4 +40,5 @@ jobs:
         with:
           file: "release/neo6502.zip"
           tags: true
+          overwrite: true
 
