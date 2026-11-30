@@ -29,7 +29,7 @@ endif
 #
 #		Directories
 #
-ROOTDIR := $(BUILDENV)..$(S)
+ROOTDIR := $(BUILDENV)..$(S)..$(S)
 BINDIR = $(ROOTDIR)bin$(S)
 CORDIR = $(ROOTDIR)core$(S)
 SRCDIR = $(CORDIR)kernel$(S)

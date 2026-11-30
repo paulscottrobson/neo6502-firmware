@@ -11,9 +11,9 @@
 # ***************************************************************************************
 
 ifeq ($(OS),Windows_NT)
-include ..\build_env\common.make
+include ..\core\environment\common.make
 else
-include ../build_env/common.make
+include ../core/environment/common.make
 endif
 
 

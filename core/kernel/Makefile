@@ -12,9 +12,9 @@
 
 ifeq ($(OS),Windows_NT)
 #is this really needed? Windows user may use WSL2
-include ..\..\build_env\common.make
+include ..\environment\common.make
 else
-include ../../build_env/common.make
+include ../environment/common.make
 endif
 
 BINARY = firmware

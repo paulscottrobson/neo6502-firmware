@@ -10,9 +10,9 @@
 # *******************************************************************************************
 
 ifeq ($(OS),Windows_NT)
-include ..\..\build_env\common.make
+include ..\environment\common.make
 else
-include ../../build_env/common.make
+include ../environment/common.make
 endif
 
 APPNAME = neo$(APPSTEM)
