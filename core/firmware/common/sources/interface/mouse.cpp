@@ -14,6 +14,12 @@
 #include "common.h"
 #include "data/cursors.h"
 
+#ifdef PICO
+#define RAMFUNC(x) __not_in_flash_func(x)
+#else
+#define RAMFUNC(x) x
+#endif
+
 static uint16_t xCursor, yCursor;                                                // Current position
 static bool isCursorVisible;                                                     // True if visible
 static uint8_t buttonState;
@@ -91,7 +97,7 @@ void MSESetVisible(bool isVisible) {
 //
 // ***************************************************************************************
 
-bool MSEGetCursorDrawInformation(uint16_t *pX, uint16_t *pY) {
+bool RAMFUNC(MSEGetCursorDrawInformation)(uint16_t *pX, uint16_t *pY) {
     *pX = xCursor; *pY = yCursor;                                               // This is top left - so crosshairs will need adjusting for example.
     return isCursorVisible && xCursor < gMode.xGSize && yCursor < gMode.yGSize; // On and on screen.
 }
@@ -137,5 +143,6 @@ void MSEGetState(uint16_t *pX, uint16_t *pY, uint8_t *pButtonState, uint8_t *pSc
 //
 //		Date 		Revision
 //		==== 		========
+//		30-11-26 	MSEGetCursorDrawInformation() in RAM (called from core 1)
 //
 // ***************************************************************************************
