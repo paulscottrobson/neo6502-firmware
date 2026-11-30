@@ -427,7 +427,7 @@ API_PEN_UP   = #$00 ; API parameter (turtle tracks on)
 API_PEN_DOWN = #$01 ; API parameter (turtle tracks off)
 
 ; UExt functions (Group 10)
-API_GROUP_UEXT      = #$09 ; API function group
+API_GROUP_UEXT      = #$0A ; API function group
 API_FN_UEXT_INIT    = #$01 ; API function
 API_FN_GPIO_WRITE   = #$02 ; API function
 API_FN_GPIO_READ    = #$03 ; API function
