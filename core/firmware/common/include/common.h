@@ -34,6 +34,15 @@
 #include "hardware/spi.h"
 #endif
 //
+//		Debug trace output : shown by the emulator, compiled out on the Pico (where stdio is
+//		disabled, so printf only cost time formatting text nobody sees).
+//
+#ifdef PICO
+#define DEBUGLOG(...) 	((void)0)
+#else
+#define DEBUGLOG(...) 	printf(__VA_ARGS__)
+#endif
+//
 //		PC specific includes
 //
 #ifdef IBMPC

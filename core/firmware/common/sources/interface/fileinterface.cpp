@@ -58,7 +58,7 @@ void FIODirectory(const char *subString) {
 
 uint8_t FIOReadFile(const std::string& fileName,uint16_t loadAddress,uint8_t *commandPtr) {
 	STOInitialise();
-	printf("Trying to read header for %s\n",fileName.c_str());	
+	DEBUGLOG("Trying to read header for %s\n",fileName.c_str());	
 	uint8_t *header = commandPtr+4;  												// Header goes here.
 	header[0] = header[1] = header[2] = header[3] = 0;  							// Zero the space to receive the header.
 	uint8_t error = FISOpenFileHandle(0,fileName.c_str(),FIOMODE_RDONLY);  			// Try to open the file	
@@ -72,9 +72,9 @@ uint8_t FIOReadFile(const std::string& fileName,uint16_t loadAddress,uint8_t *co
 		error = FISCloseFileHandle(0);  											// Close the file.
 		return (error != 0) ? error : FIOReadFileBasic(fileName,loadAddress);	 	// if okay then use the old reader.
 	}
-	printf("Header found.\n");
+	DEBUGLOG("Header found.\n");
 	uint16_t execAddress = header[6] + (header[7] << 8); 							// Get the execute address
-	printf("Execute from $%x\n",execAddress);
+	DEBUGLOG("Execute from $%x\n",execAddress);
 	bool processing = true; 
 	while (processing && error == 0) {
 		error = FIOReadBlock(FIOReadByte,commandPtr,&processing); 					// Read one block.
@@ -98,24 +98,24 @@ static char commentBlock[32];  														// Space for comment text.
 
 uint8_t FIOReadBlock(FILEREADBYTE readfn,uint8_t *commandPtr,bool *pContinue) {
 	uint8_t contByte = (*readfn)(commandPtr);  										// Read the continuation byte
-	printf("Control byte %x\n",contByte);
+	DEBUGLOG("Control byte %x\n",contByte);
 	*pContinue = (contByte & 0x80) != 0;  											// Continue if control continue bit set
 	uint16_t loadAddress,loadSize;  												// Read address and size.
 	loadAddress = (*readfn)(commandPtr);
 	loadAddress |= (*readfn)(commandPtr) << 8;
 	loadSize = (*readfn)(commandPtr);
 	loadSize |= (*readfn)(commandPtr) << 8;
-	printf("Load to %x size %x\n",loadAddress,loadSize);
+	DEBUGLOG("Load to %x size %x\n",loadAddress,loadSize);
 	if (loadAddress == 0xFFFD) {  													// Basic LOAD ?
 		loadAddress = cpuMemory[0x820]+(cpuMemory[0x821] << 8);
-		printf("Load to BASIC at $%x\n",loadAddress);
+		DEBUGLOG("Load to BASIC at $%x\n",loadAddress);
 	}
 	char *commChar = commentBlock;   												// Read in comment block.			
 	while (*commChar = (*readfn)(commandPtr),*commChar != 0) { 					// Keep the first 31 chars, skip the rest
 		if (commChar < commentBlock+sizeof(commentBlock)-1) commChar++;
 	}
-	printf("Comment %s\n",commentBlock);
-	printf("Loading bytes.\n");
+	DEBUGLOG("Comment %s\n",commentBlock);
+	DEBUGLOG("Loading bytes.\n");
 	for (int i = 0;i < loadSize;i++) {  											// Bytes that would go past the end
 		uint8_t c = (*readfn)(commandPtr); 											// of memory are read and discarded.
 		if (loadAddress == 0xFFFF) {
@@ -147,7 +147,7 @@ static uint8_t FIOReadByte(uint8_t *commandPtr) {
 
 uint8_t FIOReadFileBasic(const std::string& fileName,uint16_t loadAddress) {
 	STOInitialise();
-	printf("Reading %s to $%x\n",fileName.c_str(),loadAddress);
+	DEBUGLOG("Reading %s to $%x\n",fileName.c_str(),loadAddress);
 	uint16_t maxRead = (loadAddress == 0xFFFF) ? GFX_MEMORY_SIZE : 0x10000-loadAddress;
 	uint8_t error = FISOpenFileHandle(0,fileName,FIOMODE_RDONLY);
 	if (error == 0) {
@@ -156,7 +156,7 @@ uint8_t FIOReadFileBasic(const std::string& fileName,uint16_t loadAddress) {
 	if (error == 0) {
 		error = FISCloseFileHandle(0);
 	}
-	printf("%d\n",error);
+	DEBUGLOG("%d\n",error);
 	return error;
 }
 
