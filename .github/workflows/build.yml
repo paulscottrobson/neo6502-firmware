@@ -7,34 +7,17 @@ on:
     branches: [ "main" ]
 
 jobs:
+  ci:
+    uses: ./.github/workflows/build-common.yml
+
+  # The branch protection on main requires a check called "build". This job passes only
+  # if every job above passed (a skipped job would count as passing, hence always()).
   build:
-
+    needs: ci
+    if: always()
     runs-on: ubuntu-latest
-    env:
-      # Allow Pico SDK sub-projects that declare cmake_minimum_required < 3.5 to build with CMake 4
-      CMAKE_POLICY_VERSION_MINIMUM: "3.5"
-
     steps:
-    - uses: actions/checkout@v7
-      with:
-        fetch-depth: 0
-    - name: Install dependencies
-      run: |
-        sudo apt update -y -qq
-        sudo apt install -y build-essential cmake git python3 python3-pip 64tass zip
-        sudo apt install -y libsdl2-dev gcc-arm-none-eabi mingw-w64 g++-mingw-w64-x86-64
-
-        pip install pillow gitpython
-        git submodule update --init
-        git clone --depth 1 --branch master https://github.com/raspberrypi/pico-sdk /usr/share/pico_sdk
-
-    - name: Build
-      run: make
-
-    - name: 'Upload Artifact'
-      uses: actions/upload-artifact@v7
-      with:
-        name: release
-        path: release/neo6502.zip
-
-        
+      - name: All build jobs passed
+        run: |
+          echo "ci: ${{ needs.ci.result }}"
+          test "${{ needs.ci.result }}" = "success"
