@@ -2,7 +2,8 @@ basic/build/basic.bin
 basic/build/basic_binary.h
 basic/build/basic.lst
 basic/build/tokenised.dat
-basic/sources/generated/
+basic/sources/generated/*
+!basic/sources/generated/.gitkeep
 basic/scripts/__pycache__/tokens.cpython-310.pyc
 basic/libraries.zip
 bin
@@ -21,13 +22,20 @@ examples/basic-examples
 examples/samples.zip
 firmware/build/
 firmware/build.sh
-firmware/common/include/data/
-storage
-storage/*
+firmware/common/include/data/*
+!firmware/common/include/data/.gitkeep
+# Emulator / build storage directories. (Not a bare "storage" : that also matched
+# firmware/sources/hardware/storage/, which is source code.) The sample programs
+# in emulator/storage are tracked; files the emulator writes there are ignored.
+/storage/
+basic/storage/*
+!basic/storage/.gitkeep
+emulator/storage/*
 *.neo
 *.elf
 *.uf2
 *.pdf
+!documents/library/*.pdf
 *.bin
 *.lst
 *.sym
@@ -45,11 +53,10 @@ kernel/build/kernel.lst
 kernel/build/_vectors.inc
 release/*.zip
 scripts/build.count
-build
+**/build/*
+!kernel/build/.gitkeep
 .vscode
-*.nix
 firmware/sources/interface/*.o
-.envrc
 *.exe
 *.o
 *.dump
@@ -68,11 +75,12 @@ emulator/6502/__6502support.h
 emulator/cross-compile/neowin.zip
 basic/_include.inc
 kernel/neo6502.inc
-basic/test.bsc
 basic/tests/__pycache__/testutils.cpython-311.pyc
 .cache
 documents/release/source/api.tex
-*.sublime-*
+*.sublime-project
+*.sublime-workspace
+.DS_Store
 
 # Downloaded by emulator/cross-compile/getsdl.py
 emulator/cross-compile/x86_64-w64-mingw32/
