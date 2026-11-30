@@ -15,6 +15,6 @@ rem
 python %BINDIR%\makebasic.zip source.bsc -oprogram.bas
 rem
 rem		Run it in the emulator. Loads program.bas in to 'page' (where program code goes)
-rem		Then start the interpreter and runs the program (warm just starts it)
+rem		then starts the interpreter, which runs it (exec)
 rem
 %BINDIR%\neo.exe program.bas@page exec
