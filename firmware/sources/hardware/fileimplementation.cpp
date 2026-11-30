@@ -388,6 +388,7 @@ uint8_t FISReadFileHandle(uint8_t fileno, uint16_t address, uint16_t* size) {
 
 	uint16_t toread = *size;
 	if (address != 0xFFFF) toread = std::min(toread, uint16_t(0x10000 - address));
+	if (address == 0xFFFF) toread = std::min(toread, uint16_t(GFX_MEMORY_SIZE)); 	// Graphics memory is only 32k.
 
 	// CONWriteString("FISReadFileHandle(%d, @0x%04x, 0x%04x) -> ", fileno, address, *size);
 	UINT read;
