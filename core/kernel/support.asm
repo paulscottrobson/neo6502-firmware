@@ -68,6 +68,7 @@ KWriteCharacterInLine:
 ; ***************************************************************************************
 
 KWriteCharacter:	
+		jsr 	KWaitMessage 				; wait for any previous command to finish.
 		pha
 		sta 	DParameters 				; sending A
 		lda 	#6
@@ -157,6 +158,8 @@ KChainBasicOnlyProgram:
 		jsr 	KSendMessage  				; Load BASIC program to PAGE.
 		.byte 	3,2
 		jsr 	KWaitMessage	
+		lda 	DError 						; if the load failed, cold start BASIC
+		bne 	_KCONoCarry 				; rather than running what is in memory.
 
 		clc 								; point boot address to EXEC (base + 6)
 		lda 	0
@@ -189,6 +192,7 @@ KChainBasicProgram:
 KLoadExtended:
 		jsr 	KSendMessage 				; call the file loader
 		.byte 	3,2
+		jsr 	KWaitMessage 				; wait for the load to complete.
 		lda 	DError  					; no autorun on error
 		bne 	_KLEExit
 		jsr 	DParameters+4 				; call the autorun, if defined
