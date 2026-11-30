@@ -19,18 +19,24 @@ APPNAME = neo$(APPSTEM)
 FIRMDIR = $(ROOTDIR)firmware$(S)
 IMPSRC = $(COMDIR)sources$(S)interface$(S)
 COMMONSOURCES = $(wildcard $(IMPSRC)*.cpp)
-COMMONOBJECTS = $(subst .cpp,.o,$(COMMONSOURCES))
+#
+#		Objects are built in obj/ rather than next to the sources, so the shared firmware
+#		source directory stays clean. Compiles write .d files so header changes (e.g. the
+#		generated dispatch_code.h) cause a rebuild.
+#
+OBJDIR = obj$(S)
+COMMONOBJECTS = $(patsubst $(IMPSRC)%.cpp,$(OBJDIR)common$(S)%.o,$(COMMONSOURCES))
 
-SOURCES = 	src$(S)core$(S)sys_processor.o src$(S)core$(S)hardware.o src$(S)framework$(S)beeper.o \
-			src$(S)framework$(S)main.o src$(S)framework$(S)gfx.o src$(S)framework$(S)debugger.o \
-			src$(S)core$(S)sys_debugger.o  \
-			src$(S)core$(S)6502.o \
-			src$(S)core$(S)serial_tcp.o \
+SOURCES = 	$(OBJDIR)core$(S)sys_processor.o $(OBJDIR)core$(S)hardware.o $(OBJDIR)framework$(S)beeper.o \
+			$(OBJDIR)framework$(S)main.o $(OBJDIR)framework$(S)gfx.o $(OBJDIR)framework$(S)debugger.o \
+			$(OBJDIR)core$(S)sys_debugger.o  \
+			$(OBJDIR)core$(S)6502.o \
+			$(OBJDIR)core$(S)serial_tcp.o \
 			$(COMMONOBJECTS)
 
 CC = g++
 
-.PHONY: all clean emulator prebuild release run
+.PHONY: all clean emulator prebuild release run objdirs clearobj
 
 all: emulator
 
@@ -82,8 +88,9 @@ emulator: prebuild $(APPNAME)
 # ***************************************************************************************
 
 clearobj:
-	$(CDEL) src$(S)core$(S)*.o
-	$(CDEL) src$(S)framework$(S)*.o 
+	-$(CDEL) $(OBJDIR)core$(S)*.o $(OBJDIR)core$(S)*.d
+	-$(CDEL) $(OBJDIR)framework$(S)*.o $(OBJDIR)framework$(S)*.d
+	-$(CDEL) $(OBJDIR)common$(S)*.o $(OBJDIR)common$(S)*.d
 	
 # ***************************************************************************************
 #
@@ -104,8 +111,18 @@ windows: clearobj $(APPNAME)
 $(APPNAME): $(SOURCES)
 	$(CC) $(SOURCES) $(LDFLAGS) $(SDL_LDFLAGS) -o $@
 
-%.o:%.cpp
-	$(CC) $(CADDRESSES) $(CXXFLAGS) -fpermissive -D IBMPC -D INCLUDE_DEBUGGING_SUPPORT -I cpu -I src$(S)framework -I include -I $(COMDIR)include -c -o $@ $<
+COMPILE = $(CC) $(CADDRESSES) $(CXXFLAGS) -MMD -MP -fpermissive -D IBMPC -D INCLUDE_DEBUGGING_SUPPORT -I cpu -I src$(S)framework -I include -I $(COMDIR)include
+
+$(OBJDIR)common$(S)%.o: $(IMPSRC)%.cpp | objdirs
+	$(COMPILE) -c -o $@ $<
+
+$(OBJDIR)%.o: src$(S)%.cpp | objdirs
+	$(COMPILE) -c -o $@ $<
+
+objdirs:
+	-$(CMAKEDIR) $(OBJDIR)core $(OBJDIR)framework $(OBJDIR)common
+
+-include $(SOURCES:.o=.d)
 
 always:
 
@@ -117,6 +134,7 @@ always:
 
 clean:
 	$(CDEL) $(APPNAME) 
+	$(MAKE) clearobj
 	$(CDEL) src$(S)*.o 
 	$(CDEL) src$(S)core$(S)*.o 
 	$(CDEL) src$(S)framework$(S)*.o
@@ -130,11 +148,19 @@ clean:
 #
 # ***************************************************************************************
 
-prebuild:
+prebuild: 6502$(S)__6502opcodes.h include$(S)hid2sdl.h
+	$(MAKE) -C $(COMDIR) dispatch
+	$(CCOPY) $(BINDIR)*_binary.h include
+#
+#		Generated headers are only remade when their sources change, otherwise the new
+#		timestamps would force a recompile of the files using them on every build.
+#
+6502$(S)__6502opcodes.h: processor$(S)process.py processor$(S)6502.def
 	$(CMAKEDIR) 6502
 	$(MAKE) -C processor
+
+include$(S)hid2sdl.h: scripts$(S)mapper.py
 	$(PYTHON) scripts$(S)mapper.py >include$(S)hid2sdl.h
-	$(CCOPY) $(BINDIR)*_binary.h include
 
 # ***************************************************************************************
 #

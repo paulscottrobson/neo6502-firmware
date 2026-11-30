@@ -35,3 +35,17 @@ all:
 	$(PYTHON) $(COMDIR)locale$(S)keymaps.py >$(COMDIR)include$(S)data$(S)neolocale.h
 
 	$(PYTHON) $(COMDIR)scripts$(S)cursors.py >$(COMDIR)include$(S)data$(S)cursors.h
+
+# ***************************************************************************************
+#
+#		Regenerate just the API dispatch code, only when its sources have changed.
+#		(Used by the emulator build so a stale dispatch_code.h is never compiled.)
+#
+# ***************************************************************************************
+
+DISPATCHH = $(COMDIR)include$(S)data$(S)dispatch_code.h
+
+dispatch: $(DISPATCHH)
+
+$(DISPATCHH): $(wildcard config/*.config config/*/*.inc) scripts/makedispatch.py
+	$(PYTHON) $(COMDIR)scripts$(S)makedispatch.py dispatch.config >$(DISPATCHH)

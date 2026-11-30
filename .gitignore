@@ -81,6 +81,7 @@ documents/release/source/api.tex
 *.sublime-project
 *.sublime-workspace
 .DS_Store
+emulator/obj/
 
 # Downloaded by emulator/cross-compile/getsdl.py
 emulator/cross-compile/x86_64-w64-mingw32/
