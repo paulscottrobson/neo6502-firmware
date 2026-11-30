@@ -1,0 +1,164 @@
+# ***************************************************************************************
+# ***************************************************************************************
+#
+#		Name : 		build-common.yml
+#		Author :	Paul Robson (paul@robsons.org.uk)
+#		Date : 		30th November 2026
+#		Reviewed :	No
+#		Purpose :	The build, shared by build.yml (pushes and pull requests) and
+#					release.yml (releases). Firmware, emulators, macOS and Windows run in
+#					parallel; "package" makes the release zip (artifact "release") from the
+#					firmware and emulator jobs' outputs.
+#
+# ***************************************************************************************
+# ***************************************************************************************
+
+name: Build (shared)
+
+on:
+  workflow_call:
+
+env:
+  # Allow Pico SDK sub-projects that declare cmake_minimum_required < 3.5 to build with CMake 4
+  CMAKE_POLICY_VERSION_MINIMUM: "3.5"
+  # Third-party sources (Pico SDK, TinyUSB, PicoDVI, FatFS, SDL3 for MinGW) go here, and are cached
+  NEO_DEPS_DIR: /home/runner/neo-deps
+
+jobs:
+  # -------------------------------------------------------------------------------------
+  #		Firmware : both images (SD card and USB storage)
+  # -------------------------------------------------------------------------------------
+  firmware:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0      # the version shown at boot comes from git describe
+      - uses: ./.github/actions/setup-linux
+      - name: Cache third-party sources
+        uses: actions/cache@v6
+        with:
+          path: ${{ env.NEO_DEPS_DIR }}
+          key: deps-firmware-${{ hashFiles('core/firmware/CMakeLists.txt', 'core/firmware/pico_sdk_import.cmake', 'core/firmware/sources/CMakeLists.txt') }}
+      - name: Build firmware
+        run: make firmware
+      - uses: actions/upload-artifact@v7
+        with:
+          name: firmware
+          path: |
+            bin/*.uf2
+            bin/*.elf
+            bin/nxmit.zip
+
+  # -------------------------------------------------------------------------------------
+  #		Emulators (Linux, and Windows cross compiled), examples, tests
+  # -------------------------------------------------------------------------------------
+  emulators:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/setup-linux
+      - name: Cache third-party sources
+        uses: actions/cache@v6
+        with:
+          path: ${{ env.NEO_DEPS_DIR }}
+          key: deps-emulator-${{ hashFiles('core/emulator/CMakeLists.txt') }}
+      - name: Build Linux emulator and examples
+        run: make linux
+      - name: Cross compile Windows emulator
+        run: make -C core/emulator windows
+      - name: Run BASIC tests (headless emulator)
+        run: python3 core/tests/run_tests.py
+      - name: Check the example assembly include matches the API
+        run: python3 core/tests/check_api_include.py
+      - uses: actions/upload-artifact@v7
+        with:
+          name: emulators
+          path: |
+            bin/
+            examples/basic-examples/
+      - uses: actions/upload-artifact@v7
+        with:
+          name: generated-headers
+          path: core/firmware/common/include/data/*.h
+
+  # -------------------------------------------------------------------------------------
+  #		macOS : build the emulator natively and run the tests
+  # -------------------------------------------------------------------------------------
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Install packages
+        run: |
+          brew install 64tass sdl3 pkg-config
+          pip install -r requirements.txt
+      - name: Build emulator
+        run: make macos
+      - name: Run BASIC tests (headless emulator)
+        run: python3 core/tests/run_tests.py
+
+  # -------------------------------------------------------------------------------------
+  #		Windows : build the emulator natively with MinGW and run the tests. The generated
+  #		headers and BASIC tools come from the emulators job (64tass, which builds them,
+  #		isn't packaged for Windows runners).
+  # -------------------------------------------------------------------------------------
+  windows:
+    runs-on: windows-latest
+    needs: emulators
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          path-type: inherit
+          install: mingw-w64-x86_64-gcc mingw-w64-x86_64-cmake mingw-w64-x86_64-ninja
+      - uses: actions/download-artifact@v8
+        with:
+          name: generated-headers
+          path: core/firmware/common/include/data
+      - uses: actions/download-artifact@v8
+        with:
+          name: emulators
+      - name: Build emulator
+        run: |
+          cmake -S core/emulator -B core/emulator/build/native -G Ninja
+          cmake --build core/emulator/build/native
+          cp core/emulator/build/native/neo.exe core/emulator/build/native/SDL3.dll bin/
+      - name: Run BASIC tests (headless emulator)
+        run: python core/tests/run_tests.py
+
+  # -------------------------------------------------------------------------------------
+  #		Release zip, from the firmware and emulators jobs' outputs
+  # -------------------------------------------------------------------------------------
+  package:
+    runs-on: ubuntu-latest
+    needs: [firmware, emulators]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: emulators
+      - uses: actions/download-artifact@v8
+        with:
+          name: firmware
+          path: bin
+      - name: Make release zip
+        run: make -C core/release
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release
+          path: core/release/neo6502.zip

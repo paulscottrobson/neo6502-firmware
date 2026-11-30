@@ -6,7 +6,8 @@ mkShell {
 		cmake
 		openocd-rp2040
 		(import ./64tass.nix)
-		SDL2
+		sdl3
+		pkg-config
 		zip
 		pkgsCross.mingwW64.buildPackages.gcc
 	];

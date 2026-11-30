@@ -11,30 +11,41 @@
 # ***************************************************************************************
 
 ifeq ($(OS),Windows_NT)
-include build_env\common.make
+include core\environment\common.make
 else
-include build_env/common.make
+include core/environment/common.make
 endif
 
 
 # ***************************************************************************************
 #
-# Remake everything to release state
+# Build everything. Only what has changed is rebuilt; "make release" starts from clean.
 #
 # ***************************************************************************************
+
+.PHONY: all release firmware windows linux macos clean
 
 all: firmware-deps emulator-deps-nix emulator-deps-win
 	$(CMAKEDIR) bin
 	@echo building firmware
-	$(MAKE) -B -C kernel release
-	$(MAKE) -B -C basic release
-	$(MAKE) -B -C firmware release
+	$(MAKE) -C core/kernel release
+	$(MAKE) -C core/basic release
+	$(MAKE) -C core/firmware release
 	@echo building emulators
-	$(MAKE) -B -C emulator release
-	$(MAKE) -B -C examples release
+	$(MAKE) -C core/emulator release
+	$(MAKE) -C examples release
 	@echo building release package
-	$(MAKE) -B -C release
+	$(MAKE) -C core/release
 
+
+# ***************************************************************************************
+#
+# Clean build of everything (the downloaded third-party sources are kept)
+#
+# ***************************************************************************************
+
+release: clean
+	$(MAKE) all
 
 # ***************************************************************************************
 #
@@ -45,9 +56,9 @@ all: firmware-deps emulator-deps-nix emulator-deps-win
 firmware: firmware-deps
 	@echo building firmware
 	$(CMAKEDIR) bin
-	$(MAKE) -B -C kernel release
-	$(MAKE) -B -C basic release
-	$(MAKE) -B -C firmware release
+	$(MAKE) -C core/kernel release
+	$(MAKE) -C core/basic release
+	$(MAKE) -C core/firmware release
 
 
 # ***************************************************************************************
@@ -59,29 +70,26 @@ firmware: firmware-deps
 windows: emulator-deps-nix emulator-deps-win
 	@echo building windows emulator
 	$(CMAKEDIR) bin
-	$(MAKE) -B -C kernel
-	$(MAKE) -B -C basic release
-	$(MAKE) -B -C emulator clean
-	$(MAKE) -B -C emulator ewindows
-	$(MAKE) -B -C examples release
+	$(MAKE) -C core/kernel
+	$(MAKE) -C core/basic release
+	$(MAKE) -C core/emulator ewindows
+	$(MAKE) -C examples release
 
 linux: emulator-deps-nix
 	@echo building nix emulator
 	$(CMAKEDIR) bin
-	$(MAKE) -B -C kernel
-	$(MAKE) -B -C basic release
-	$(MAKE) -B -C emulator clean
-	$(MAKE) -B -C emulator elinux
-	$(MAKE) -B -C examples release
+	$(MAKE) -C core/kernel
+	$(MAKE) -C core/basic release
+	$(MAKE) -C core/emulator elinux
+	$(MAKE) -C examples release
 
 macos: emulator-deps-nix
 	@echo building macos emulator
 	$(CMAKEDIR) bin
-	$(MAKE) -B -C kernel
-	$(MAKE) -B -C basic release
-	$(MAKE) -B -C emulator clean
-	$(MAKE) -B -C emulator emacos
-	$(MAKE) -B -C examples release
+	$(MAKE) -C core/kernel
+	$(MAKE) -C core/basic release
+	$(MAKE) -C core/emulator emacos
+	$(MAKE) -C examples release
 
 
 
@@ -106,7 +114,7 @@ emulator-deps-nix:
 	@echo checking for emulator dependencies:
 	@g++         --version
 	@64tass      --version
-	@sdl2-config --version
+	@pkg-config --modversion sdl3
 	@zip         --version
 	@python3     --version
 	@python3 -c 'from importlib.metadata import version ; pkg="gitpython" ; print("python-%s: %s" % (pkg , version(pkg)))'
@@ -119,8 +127,8 @@ emulator-deps-nix:
 # ***************************************************************************************
 
 clean:
-	$(MAKE) -B -C kernel clean
-	$(MAKE) -B -C basic clean
-	$(MAKE) -B -C emulator clean
-	$(MAKE) -B -C firmware clean
+	$(MAKE) -C core/kernel clean
+	$(MAKE) -C core/basic clean
+	$(MAKE) -C core/emulator clean
+	$(MAKE) -C core/firmware clean
 
