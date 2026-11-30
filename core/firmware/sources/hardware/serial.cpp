@@ -37,10 +37,11 @@ static volatile uint16_t readAddress;
 
 void SERReceiveInterrupt() {
 	while (uart_is_readable(UART_ID)) {
-		rxBuffer[writeAddress] = uart_getc(UART_ID);
-		writeAddress = (writeAddress + 1) & (UART_RX_BUFFER_SIZE-1);
-		if (writeAddress == readAddress) {
-			CONWriteString("Warning: Serial RX Buffer Overflow\r");
+		uint8_t b = uart_getc(UART_ID);
+		uint16_t next = (writeAddress + 1) & (UART_RX_BUFFER_SIZE-1);
+		if (next != readAddress) {  												// If full, drop the new byte rather than
+			rxBuffer[writeAddress] = b;  											// lose the whole buffer. The serial link
+			writeAddress = next; 													// checksum catches the loss.
 		}
 	}
 }
@@ -70,7 +71,7 @@ void SERSetSerialFormat(uint32_t baudRate,uint32_t protocol) {
 	gpio_set_function(UART_TX_PIN, GPIO_FUNC_UART);
 	gpio_set_function(UART_RX_PIN, GPIO_FUNC_UART);
 	uart_set_hw_flow(UART_ID, false, false);
-	uart_set_fifo_enabled(UART_ID, false);
+	uart_set_fifo_enabled(UART_ID, true);  										// 32 byte FIFO, rides out IRQ latency.
 	uart_set_baudrate(UART_ID,baudRate);
 	uart_set_format(UART_ID, DATA_BITS, STOP_BITS, PARITY);
 
@@ -124,5 +125,6 @@ void SERWriteByte(uint8_t b) {
 //		==== 		========
 //		29-01-24 	Added timeout to readbyte.
 //		22-03-24 	Interrupt driven Receive buffer.
+//		30-11-26 	UART FIFO enabled, overflow drops new bytes, no console output in IRQ.
 //
 // ***************************************************************************************
