@@ -36,7 +36,8 @@ CaseConversion:
 		php
 		ldy 	#0 							; start of string pre decrement
 _CCLoop:
-		cmp 	(zTemp0)	 				; exit if reached length.
+		tya 								; exit if position reached length.
+		cmp 	(zTemp0)
 		beq 	_CCDone
 		iny 								; increment as length prefixed.
 
@@ -76,5 +77,6 @@ _CCDone:
 ;
 ;		Date			Notes
 ;		==== 			=====
+;		30-11-26 		End check compared last character written, not position.
 ;
 ; ************************************************************************************************
