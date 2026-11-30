@@ -1,11 +1,18 @@
 Tokenising
 ==========
 
-00-1F xx 	Offset into identifier table, points to offset 1.
+00-1F xx 	Identifier : offset into identifier table (high, low), points to offset 1.
 20-3F  		Binary Operator tokens.
-40-7F 		6 bit shift for constant.
-80-AF 		unary tokens
-B0-FF 		standard tokens
+40-7F 		Constant, 6 bits per byte (base 64), most significant first.
+80-AF 		Unary (function) tokens.
+				80 nn ... 	String : length then characters.
+				81 			Hexadecimal constant follows.
+B0-BF 		Structure tokens (WHILE, IF, PROC, FOR ...)
+C0-FF 		Other standard tokens, including :
+				C1 nn 		Extended token $100+nn (most commands, e.g. CLS is C1 90)
+				C2 nn 		Extended token $200+nn (assembler mnemonics $280-$2CF,
+							more functions from $2D0, e.g. SIN( is C2 E0)
+				C3 nn ... 	Decimal part : length, then digits in BCD ending in $F.
 
 Identifier
 ==========
@@ -27,7 +34,7 @@ allocate extra space, but only once.
 Graphics structure
 ==================
 +0 		File type (1)
-+1 		# of 16x16 tiles (numbered from $80)
++1 		# of 16x16 tiles (numbered from $00)
 +2 		# of 16x16 sprites (numbered from $80)
 +3 		# of 32x32 sprites (numbered from $C0)
 +4..255 Not used

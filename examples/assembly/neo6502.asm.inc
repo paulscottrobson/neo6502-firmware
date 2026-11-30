@@ -6,6 +6,10 @@
 ; Neo6502 Kernel jump vectors (see kernel/kernel.asm) ;
 ;-----------------------------------------------------;
 
+ChainBasicOnlyProgram = $FFDF
+ChainBasicProgram = $FFE2
+WriteCharacterInline = $FFE5
+LoadExtended   = $FFE8
 ReadLine       = $FFEB
 ReadCharacter  = $FFEE
 WriteCharacter = $FFF1
@@ -26,7 +30,7 @@ API_PARAMETERS = ControlPort + 4 ; function parameters base address (+0-7)
 
 
 ;------------------------------------------------;
-; Neo6502 Kernel API control codes (see api.pdf) ;
+; Neo6502 Kernel API control codes (see api-listing.md) ;
 ;------------------------------------------------;
 
 ; Status Information
@@ -42,6 +46,10 @@ API_FN_CREDITS       = #$04 ; API function
 API_FN_SERIAL_STATUS = #$05 ; API function
 API_FN_LOCALE        = #$06 ; API function
 API_FN_RESET         = #$07 ; API function
+API_FN_DSP_RESET       = #$00 ; API function
+API_FN_MOS             = #$08 ; API function
+API_FN_DEBUG_WRITE     = #$0A ; API function
+API_FN_VERSION         = #$0B ; API function
 
 ; Console functions (Group 2)
 API_GROUP_CONSOLE     = #$02 ; API function group
@@ -61,6 +69,10 @@ API_FN_CURSOR_POS     = #$0D ; API function
 API_FN_CLEAR_REGIION  = #$0E ; API function
 API_FN_SET_TEXT_COLOR = #$0F ; API function
 API_FN_CURSOR_INVERSE = #$10 ; API function
+API_FN_WRITE_CHAR_COMPAT = #$00 ; API function (same as API_FN_WRITE_CHAR, kept for compatibility)
+API_FN_TAB             = #$11 ; API function
+API_FN_READ_COLOURS    = #$12 ; API function
+API_FN_CURSOR_REVERSE  = #$13 ; API function
 
 ; Console results (Group 2 Function 2)
 API_QUEUE_EMPTY = #$FF ; API result (status code)
@@ -88,6 +100,9 @@ API_FN_DIR_READ       = #$12 ; API function
 API_FN_DIR_CLOSE      = #$13 ; API function
 API_FN_FILE_COPY      = #$14 ; API function
 API_FN_LIST_FILTERED  = #$20 ; API function
+API_FN_FILE_ATTRIBUTES = #$15 ; API function
+API_FN_FILE_EOF        = #$16 ; API function
+API_FN_DIR_GETCWD      = #$17 ; API function
 
 ; File I/O parameters (Group 3 Function 2)
 API_FILE_TO_SCREEN = #$FFFF ; API parameter
@@ -117,6 +132,10 @@ API_FN_RND_INT    = #$1C ; API function
 API_FN_INT_TO_DEC = #$20 ; API function
 API_FN_STR_TO_NUM = #$21 ; API function
 API_FN_NUM_TO_STR = #$22 ; API function
+API_FN_POWER           = #$07 ; API function
+API_FN_DISTANCE        = #$08 ; API function
+API_FN_ATAN2           = #$09 ; API function
+API_FN_ANGLE_MODE      = #$23 ; API function
 
 ; Graphics functions (Group 5)
 API_GROUP_GRAPHICS     = #$05 ; API function group
@@ -138,6 +157,8 @@ API_FN_SET_COLOR       = #$40 ; API function
 API_FN_SET_SOLID       = #$41 ; API function
 API_FN_SET_DRAW_SIZE   = #$42 ; API function
 API_FN_SET_FLIP        = #$43 ; API function
+API_FN_GET_PALETTE     = #$26 ; API function
+API_FN_WRITE_PIXEL     = #$27 ; API function
 
 ; Graphics parameters (Group 5, Function 1 - Group 6, Function 2)
 API_FLIP_HORZ = #$00 ; API parameter (flag)
@@ -174,6 +195,8 @@ API_COLLISION_NONE = #$00 ; API result (flag)
 ; Controller functions (Group 7)
 API_GROUP_CONTROLLER   = #$07 ; API function group
 API_FN_READ_CONTROLLER = #$01 ; API function
+API_FN_CONTROLLER_COUNT = #$02 ; API function
+API_FN_READ_CONTROLLER_N = #$03 ; API function
 
 ; Controller results (Group 7, Function 1)
 API_CONTROLLER_LEFT  = #$01 ; API result (status bit-mask)
@@ -191,6 +214,8 @@ API_FN_BEEP          = #$03 ; API function
 API_FN_QUEUE_SOUND   = #$04 ; API function
 API_FN_PLAY_SOUND    = #$05 ; API function
 API_FN_SOUND_STATUS  = #$06 ; API function
+API_FN_QUEUE_SOUND_EXT = #$07 ; API function
+API_FN_CHANNEL_COUNT   = #$08 ; API function
 
 ; Sound parameters (Group 8, Functions 2,4,5)
 API_SOUND_CH_00 = #$00 ; API parameter (channel index)
@@ -416,6 +441,7 @@ API_FN_TURTLE_TURN = #$02 ; API function
 API_FN_TURTLE_MOVE = #$03 ; API function
 API_FN_TURTLE_HIDE = #$04 ; API function
 API_FN_TURTLE_HOME = #$05 ; API function
+API_FN_TURTLE_SHOW     = #$06 ; API function
 
 ; Turtle Graphics parameters (Group 9, Function 2)
 API_TURTLE_LEFT  = #$010E ; API parameter (turn -90 degrees)
@@ -435,6 +461,37 @@ API_FN_SET_PORT_DIR = #$04 ; API function
 API_FN_I2C_WRITE    = #$05 ; API function
 API_FN_I2C_READ     = #$06 ; API function
 API_FN_ANALOG_READ  = #$07 ; API function
+API_FN_I2C_STATUS      = #$08 ; API function
+API_FN_I2C_READ_BLOCK  = #$09 ; API function
+API_FN_I2C_WRITE_BLOCK = #$0A ; API function
+API_FN_SPI_READ_BLOCK  = #$0B ; API function
+API_FN_SPI_WRITE_BLOCK = #$0C ; API function
+API_FN_UART_READ_BLOCK = #$0D ; API function
+API_FN_UART_WRITE_BLOCK = #$0E ; API function
+API_FN_UART_SETUP      = #$0F ; API function
+API_FN_UART_WRITE      = #$10 ; API function
+API_FN_UART_READ       = #$11 ; API function
+API_FN_UART_AVAILABLE  = #$12 ; API function
+
+; Mouse functions (Group 11)
+API_GROUP_MOUSE        = #$0B ; API function group
+API_FN_MOUSE_MOVE      = #$01 ; API function
+API_FN_MOUSE_SHOW      = #$02 ; API function
+API_FN_MOUSE_STATE     = #$03 ; API function
+API_FN_MOUSE_PRESENT   = #$04 ; API function
+API_FN_MOUSE_CURSOR    = #$05 ; API function
+
+; Blitter functions (Group 12)
+API_GROUP_BLITTER      = #$0C ; API function group
+API_FN_BLITTER_BUSY    = #$01 ; API function
+API_FN_BLIT_SIMPLE     = #$02 ; API function
+API_FN_BLIT_COMPLEX    = #$03 ; API function
+API_FN_BLIT_IMAGE      = #$04 ; API function
+
+; Editor functions (Group 13)
+API_GROUP_EDITOR       = #$0D ; API function group
+API_FN_EDITOR_INIT     = #$01 ; API function
+API_FN_EDITOR_REENTER  = #$02 ; API function
 
 
 ;--------;
