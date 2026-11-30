@@ -23,7 +23,7 @@ endif
 #
 # ***************************************************************************************
 
-.PHONY: all release firmware windows linux macos clean
+.PHONY: all release firmware upload windows linux macos clean
 
 all: firmware-deps emulator-deps-nix emulator-deps-win
 	$(CMAKEDIR) bin
@@ -59,6 +59,15 @@ firmware: firmware-deps
 	$(MAKE) -C core/kernel release
 	$(MAKE) -C core/basic release
 	$(MAKE) -C core/firmware release
+
+# ***************************************************************************************
+#
+# Upload the built firmware via picoprobe (STORAGE=SDCARD for the SD card build)
+#
+# ***************************************************************************************
+
+upload:
+	$(MAKE) -C core/firmware upload
 
 
 # ***************************************************************************************
