@@ -497,10 +497,10 @@ uint8_t FISReadFileHandle(uint8_t fileno, uint16_t address, uint16_t* size) {
 	errno = 0;
 	printf("FISReadFileHandle(%d, @0x%x, %d) -> ", fileno, address, *size);
 	size_t result;
-	if (address != 0xFFFF) {
-		result = fread(cpuMemory+address, 1,*size, f);
+	if (address != 0xFFFF) {  													// Clamp to end of memory (as firmware)
+		result = fread(cpuMemory+address, 1,std::min((int)*size,0x10000-address), f);
 	} else {
-		result = fread(gfxObjectMemory,1,*size,f);
+		result = fread(gfxObjectMemory,1,std::min((int)*size,GFX_MEMORY_SIZE),f);
 	}
 	printf("%d: %s\n", (int)result, (result != *size) ? strerror(errno) : "OK");
 	*size = result;
@@ -517,7 +517,7 @@ uint8_t FISWriteFileHandle(uint8_t fileno, uint16_t address, uint16_t* size) {
 		return FIOERROR_INVALID_PARAMETER;
 
 	printf("FISWriteFileHandle(%d, @0x%x, %d) -> ", fileno, address, *size);
-	size_t result = fwrite(cpuMemory+address, *size, 1, f);
+	size_t result = fwrite(cpuMemory+address, std::min((int)*size,0x10000-address), 1, f);  // Clamp to end of memory
 	printf("%d: %s\n", (int)result, (result != 1) ? strerror(errno) : "OK");
 	//*size = result;
 
