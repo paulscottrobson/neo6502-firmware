@@ -98,13 +98,22 @@ void tuh_hid_mount_cb(uint8_t dev_addr, uint8_t instance, uint8_t const* desc_re
 }
 
 void tuh_hid_umount_cb(uint8_t dev_addr, uint8_t instance) {
+    gamepad_controller.remove(dev_addr, instance);                              // Forget it if it was a gamepad.
+    if (tuh_hid_interface_protocol(dev_addr, instance) == HID_ITF_PROTOCOL_KEYBOARD) {
+        static const uint8_t noKeys[8] = { 0 };
+        usbProcessReport(noKeys);                                               // Release any keys held down.
+    }
 }
 
 void tuh_hid_report_received_cb(uint8_t dev_addr, uint8_t instance, uint8_t const* report, uint16_t len) {
 
     switch(tuh_hid_interface_protocol(dev_addr, instance)) {
     case HID_ITF_PROTOCOL_KEYBOARD:
-        usbProcessReport(report);
+        {
+            uint8_t keys[8] = { 0 };                                            // Boot report is 8 bytes, zero pad
+            memcpy(keys, report, len < sizeof(keys) ? len : sizeof(keys));      // a short one rather than read past it.
+            usbProcessReport(keys);
+        }
         break;
 
     case HID_ITF_PROTOCOL_MOUSE:
@@ -164,5 +173,6 @@ void __time_critical_func(KBDSync)(void) {
 //      Date        Revision
 //      ====        ========
 //		 13-03-26     Optimized tuh_task call
+//		 30-11-26     Unplug removes gamepads and releases keys; short keyboard reports padded.
 //
 // ***************************************************************************************
