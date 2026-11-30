@@ -80,7 +80,7 @@ uint8_t TMPDrawTileMap(uint8_t *data) {
 		yWindow = 0;
 	}
 
-	if (xWindow < 0 || yWindow < 0) return 0;
+	if (wWindow <= 0 || hWindow <= 0) return 0;  							// Nothing left on screen after clipping.
 	if (xWindow >= gMode.xGSize || yWindow >= gMode.yGSize) return 0; 		// Entirely off 
 	if (xWindow + wWindow >= gMode.xGSize) wWindow = gMode.xGSize-xWindow; 	// Trim to top and bottom.
 	if (yWindow + hWindow >= gMode.yGSize) hWindow = gMode.yGSize-yWindow;
@@ -94,7 +94,9 @@ uint8_t TMPDrawTileMap(uint8_t *data) {
 
 	int todo = wWindow;   													// Pixels horizontally
 	if (xPos+wWindow >= width * tileSize) todo = width*tileSize-xPos;  		// Trim to right side
+	if (todo < 0) todo = 0;  												// Clipping moved xPos past the map's right edge.
 	xLeader = (-xPos & (tileSize-1));  										// Pixels to display to first whole tile.
+	if (xLeader > todo) xLeader = todo;
 	xBlock16 = (todo - xLeader) / tileSize; 								// Number of whole tiles to display
 	xTrailer = todo - xLeader - xBlock16 * tileSize;  						// Pixels to display to edge.
 
@@ -272,5 +274,6 @@ static void TMRenderTileLineStart(uint8_t count) {
 //		28-01-24 	Amended to allow tilemaps to overlap windows.
 //		07-02-24 	Started conversion to allow 32x32 tiles (scaled)
 //		13-02-24 	Fixed $F0 tile not transparent bug.
+//		30-11-26 	Windows clipped to nothing (e.g. wholly off the left) drew anyway.
 //
 // ***************************************************************************************
