@@ -126,13 +126,13 @@ Build everything (firmware, all emulators, examples, demos, etc):
 $ make
 ```
 
-The emulators are built with CMake (`emulator/CMakeLists.txt`); the `make` targets above call it.
-Once the firmware headers have been generated (`make -C firmware prelim`) it can be used directly:
+The emulators are built with CMake (`core/emulator/CMakeLists.txt`); the `make` targets above call it.
+Once the firmware headers have been generated (`make -C core/firmware prelim`) it can be used directly:
 
 ```
-$ cmake -S emulator -B emulator/build/native && cmake --build emulator/build/native
-$ cmake -S emulator -B emulator/build/windows -DCMAKE_TOOLCHAIN_FILE=cmake/mingw-w64-x86_64.cmake
-$ cmake --build emulator/build/windows
+$ cmake -S core/emulator -B core/emulator/build/native && cmake --build core/emulator/build/native
+$ cmake -S core/emulator -B core/emulator/build/windows -DCMAKE_TOOLCHAIN_FILE=cmake/mingw-w64-x86_64.cmake
+$ cmake --build core/emulator/build/windows
 ```
 
 The Windows cross build downloads the SDL3 MinGW development package the first time, and puts `SDL3.dll` next to `neo.exe`.
@@ -142,10 +142,10 @@ The Windows cross build downloads the SDL3 MinGW development package the first t
 After building the emulator, run the BASIC tests headless (no window is opened):
 
 ```
-$ python3 tests/run_tests.py
+$ python3 core/tests/run_tests.py
 ```
 
-Each test in `tests/basic/` is a BASIC program using `ASSERT`. A failing test reports
+Each test in `core/tests/basic/` is a BASIC program using `ASSERT`. A failing test reports
 the last line that completed. CI runs these after every build.
 
 ### Uploading Firmware

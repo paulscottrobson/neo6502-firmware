@@ -11,9 +11,9 @@
 # ***************************************************************************************
 
 ifeq ($(OS),Windows_NT)
-include build_env\common.make
+include core\environment\common.make
 else
-include build_env/common.make
+include core/environment/common.make
 endif
 
 
@@ -26,14 +26,14 @@ endif
 all: firmware-deps emulator-deps-nix emulator-deps-win
 	$(CMAKEDIR) bin
 	@echo building firmware
-	$(MAKE) -B -C kernel release
-	$(MAKE) -B -C basic release
-	$(MAKE) -B -C firmware release
+	$(MAKE) -B -C core/kernel release
+	$(MAKE) -B -C core/basic release
+	$(MAKE) -B -C core/firmware release
 	@echo building emulators
-	$(MAKE) -B -C emulator release
+	$(MAKE) -B -C core/emulator release
 	$(MAKE) -B -C examples release
 	@echo building release package
-	$(MAKE) -B -C release
+	$(MAKE) -B -C core/release
 
 
 # ***************************************************************************************
@@ -45,9 +45,9 @@ all: firmware-deps emulator-deps-nix emulator-deps-win
 firmware: firmware-deps
 	@echo building firmware
 	$(CMAKEDIR) bin
-	$(MAKE) -B -C kernel release
-	$(MAKE) -B -C basic release
-	$(MAKE) -B -C firmware release
+	$(MAKE) -B -C core/kernel release
+	$(MAKE) -B -C core/basic release
+	$(MAKE) -B -C core/firmware release
 
 
 # ***************************************************************************************
@@ -59,28 +59,28 @@ firmware: firmware-deps
 windows: emulator-deps-nix emulator-deps-win
 	@echo building windows emulator
 	$(CMAKEDIR) bin
-	$(MAKE) -B -C kernel
-	$(MAKE) -B -C basic release
-	$(MAKE) -B -C emulator clean
-	$(MAKE) -B -C emulator ewindows
+	$(MAKE) -B -C core/kernel
+	$(MAKE) -B -C core/basic release
+	$(MAKE) -B -C core/emulator clean
+	$(MAKE) -B -C core/emulator ewindows
 	$(MAKE) -B -C examples release
 
 linux: emulator-deps-nix
 	@echo building nix emulator
 	$(CMAKEDIR) bin
-	$(MAKE) -B -C kernel
-	$(MAKE) -B -C basic release
-	$(MAKE) -B -C emulator clean
-	$(MAKE) -B -C emulator elinux
+	$(MAKE) -B -C core/kernel
+	$(MAKE) -B -C core/basic release
+	$(MAKE) -B -C core/emulator clean
+	$(MAKE) -B -C core/emulator elinux
 	$(MAKE) -B -C examples release
 
 macos: emulator-deps-nix
 	@echo building macos emulator
 	$(CMAKEDIR) bin
-	$(MAKE) -B -C kernel
-	$(MAKE) -B -C basic release
-	$(MAKE) -B -C emulator clean
-	$(MAKE) -B -C emulator emacos
+	$(MAKE) -B -C core/kernel
+	$(MAKE) -B -C core/basic release
+	$(MAKE) -B -C core/emulator clean
+	$(MAKE) -B -C core/emulator emacos
 	$(MAKE) -B -C examples release
 
 
@@ -119,8 +119,8 @@ emulator-deps-nix:
 # ***************************************************************************************
 
 clean:
-	$(MAKE) -B -C kernel clean
-	$(MAKE) -B -C basic clean
-	$(MAKE) -B -C emulator clean
-	$(MAKE) -B -C firmware clean
+	$(MAKE) -B -C core/kernel clean
+	$(MAKE) -B -C core/basic clean
+	$(MAKE) -B -C core/emulator clean
+	$(MAKE) -B -C core/firmware clean
 

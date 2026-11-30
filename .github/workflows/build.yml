@@ -32,12 +32,12 @@ jobs:
       run: make
 
     - name: Run BASIC tests (headless emulator)
-      run: python3 tests/run_tests.py
+      run: python3 core/tests/run_tests.py
 
     - name: 'Upload Artifact'
       uses: actions/upload-artifact@v7
       with:
         name: release
-        path: release/neo6502.zip
+        path: core/release/neo6502.zip
 
         
