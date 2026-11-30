@@ -19,7 +19,7 @@
 #	Tests must run off their end (no END) and close any file channels they open
 #	(channel 7 is used by the runner). Jump over subroutines with GOTO.
 #
-#	Usage:	python3 tests/run_tests.py [--timeout SECONDS] [test.bsc ...]
+#	Usage:	python3 core/tests/run_tests.py [--timeout SECONDS] [test.bsc ...]
 #
 # ***************************************************************************************
 
@@ -31,7 +31,7 @@ import subprocess
 import sys
 import tempfile
 
-ROOT = os.path.realpath(os.path.join(os.path.dirname(__file__), ".."))
+ROOT = os.path.realpath(os.path.join(os.path.dirname(__file__), "..", ".."))
 BIN = os.path.join(ROOT, "bin")
 EMULATOR = os.path.join(BIN, "neo.exe" if os.name == "nt" else "neo")
 
@@ -133,8 +133,8 @@ def main():
 		if not os.path.exists(needed):
 			sys.exit("Missing {0} - build first (make)".format(needed))
 
-	tests = args.tests or sorted(os.path.join(ROOT, "tests", "basic", f)
-								 for f in os.listdir(os.path.join(ROOT, "tests", "basic")) if f.endswith(".bsc"))
+	tests = args.tests or sorted(os.path.join(ROOT, "core", "tests", "basic", f)
+								 for f in os.listdir(os.path.join(ROOT, "core", "tests", "basic")) if f.endswith(".bsc"))
 	failures = 0
 	for t in tests:
 		ok, message = run_test(t, args.timeout)

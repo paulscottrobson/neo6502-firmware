@@ -12,9 +12,9 @@
 
 ifeq ($(OS),Windows_NT)
 #is this really needed?  WSL2 is the 2023.
-include ..\build_env\common.make
+include ..\..\build_env\common.make
 else
-include ../build_env/common.make
+include ../../build_env/common.make
 endif
 
 BINARY = firmware
@@ -101,7 +101,7 @@ upload:
 # ***************************************************************************************
 
 checkserial:
-	$(PYTHON) $(BINDIR)nxmit.zip /dev/ttyUSB0 b:$(ROOTDIR)basic$(S)build$(S)tokenised.dat
+	$(PYTHON) $(BINDIR)nxmit.zip /dev/ttyUSB0 b:$(CORDIR)basic$(S)build$(S)tokenised.dat
 
 # ***************************************************************************************
 #

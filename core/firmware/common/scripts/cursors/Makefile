@@ -12,9 +12,9 @@
 
 ifeq ($(OS),Windows_NT)
 #is this really needed?  WSL2 is the 2023.
-include ..\..\..\..\build_env\common.make
+include ..\..\..\..\..\build_env\common.make
 else
-include ../../../../build_env/common.make
+include ../../../../../build_env/common.make
 endif
 
 all: 

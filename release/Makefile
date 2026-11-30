@@ -66,7 +66,7 @@ all:
 	$(CCOPY) -r $(EXAMPLEDIR)c $(TMPDIR)examples
 	$(CMAKEDIR) $(TMPDIR)$(S)examples$(S)basic
 	$(CCOPY) -r $(EXAMPLEDIR)basic-examples$(S)* $(TMPDIR)examples$(S)basic
-	$(CCOPY) -r $(ROOTDIR)basic$(S)libraries $(TMPDIR)
+	$(CCOPY) -r $(CORDIR)basic$(S)libraries $(TMPDIR)
 
 	# Zip up and copy back
 	cd $(TMPDIR) ; zip -r $(RELEASEFILE) *

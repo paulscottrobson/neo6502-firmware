@@ -10,7 +10,7 @@
 #							cmake --build build/windows
 #
 #		The firmware's generated headers (firmware/common/include/data) must exist
-#		first : "make -C firmware prelim" does that.
+#		first : "make -C core/firmware prelim" does that.
 #
 # ***************************************************************************************
 # ***************************************************************************************
@@ -27,12 +27,12 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 
-set(ROOT ${CMAKE_CURRENT_SOURCE_DIR}/..)
-set(FWCOMMON ${ROOT}/firmware/common)
+set(ROOT ${CMAKE_CURRENT_SOURCE_DIR}/../..)
+set(FWCOMMON ${ROOT}/core/firmware/common)
 set(GEN ${CMAKE_CURRENT_BINARY_DIR}/generated)
 
 if(NOT EXISTS ${FWCOMMON}/include/data/basic_binary.h)
-	message(FATAL_ERROR "Firmware generated headers are missing : run 'make -C firmware prelim' first.")
+	message(FATAL_ERROR "Firmware generated headers are missing : run 'make -C core/firmware prelim' first.")
 endif()
 
 # ***************************************************************************************

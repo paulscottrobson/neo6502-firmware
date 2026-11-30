@@ -84,9 +84,10 @@ endif
 #
 ROOTDIR := $(dir $(realpath $(lastword $(MAKEFILE_LIST))))..$(S)
 BINDIR = $(ROOTDIR)bin$(S)
-SRCDIR = $(ROOTDIR)kernel$(S)
-COMDIR = $(ROOTDIR)firmware$(S)common$(S)
-CSCRIPTS = $(ROOTDIR)basic$(S)scripts
+CORDIR = $(ROOTDIR)core$(S)
+SRCDIR = $(CORDIR)kernel$(S)
+COMDIR = $(CORDIR)firmware$(S)common$(S)
+CSCRIPTS = $(CORDIR)basic$(S)scripts
 #
 #		Current applications.
 # 

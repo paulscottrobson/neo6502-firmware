@@ -11,9 +11,9 @@
 # ***************************************************************************************
 
 ifeq ($(OS),Windows_NT)
-include ..\build_env\common.make
+include ..\..\build_env\common.make
 else
-include ../build_env/common.make
+include ../../build_env/common.make
 endif
 
 BASPROG = test.bsc 
@@ -88,7 +88,7 @@ prelim: always
 
 tbuild: prelim
 	$(ASSEMBLER) -DBASICBUILD=1 basic.asm -L build$(S)basic.lst -o build$(S)basic.bin
-	$(PYTHON) $(ROOTDIR)basic$(S)scripts$(S)hconvert.py build$(S)basic.bin build$(S)basic_binary.h basic 800
+	$(PYTHON) $(CORDIR)basic$(S)scripts$(S)hconvert.py build$(S)basic.bin build$(S)basic_binary.h basic 800
 	$(CCOPY) build$(S)basic_binary.h $(BINDIR)
 	$(CCOPY) build$(S)basic.bin $(BINDIR)
 
@@ -109,7 +109,7 @@ xneo:tbuild
 
 build: prelim
 	$(ASSEMBLER) -DBASICBUILD=0 basic.asm -L build/basic.lst -o build/basic.bin
-	$(PYTHON) $(ROOTDIR)basic$(S)scripts$(S)hconvert.py build$(S)basic.bin build$(S)basic_binary.h basic 800
+	$(PYTHON) $(CORDIR)basic$(S)scripts$(S)hconvert.py build$(S)basic.bin build$(S)basic_binary.h basic 800
 	$(CCOPY) build$(S)basic_binary.h $(BINDIR)
 	$(CCOPY) build$(S)basic.bin $(BINDIR)
 

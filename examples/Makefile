@@ -39,8 +39,8 @@ BASDIR = basic-examples
 
 basicdemos: clearbuild $(DEMOBAS)
 	$(CCOPY) -R $(DEMOGFX) $(DEMOLIB) $(BASDIR)
-	$(CCOPY) $(ROOTDIR)basic$(S)images$(S)graphics.gfx $(BASDIR)
-	$(CCOPY) $(ROOTDIR)basic$(S)images$(S)test$(S)test.gfx $(BASDIR)
+	$(CCOPY) $(CORDIR)basic$(S)images$(S)graphics.gfx $(BASDIR)
+	$(CCOPY) $(CORDIR)basic$(S)images$(S)test$(S)test.gfx $(BASDIR)
 
 clearbuild:
 	$(CMAKEDIR) build

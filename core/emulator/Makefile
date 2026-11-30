@@ -10,9 +10,9 @@
 # *******************************************************************************************
 
 ifeq ($(OS),Windows_NT)
-include ..\build_env\common.make
+include ..\..\build_env\common.make
 else
-include ../build_env/common.make
+include ../../build_env/common.make
 endif
 
 APPNAME = neo$(APPSTEM)
@@ -75,7 +75,7 @@ kernel:
 emulator:
 	cmake -S . -B $(NATIVEDIR) $(NATIVEOPTS)
 	cmake --build $(NATIVEDIR) --parallel
-	$(CCOPY) $(NATIVEDIR)$(S)$(APPNAME) ..$(S)bin
+	$(CCOPY) $(NATIVEDIR)$(S)$(APPNAME) $(BINDIR)
 
 # ***************************************************************************************
 #
@@ -86,8 +86,8 @@ emulator:
 windows:
 	cmake -S . -B $(WINDIR) $(WINOPTS)
 	cmake --build $(WINDIR) --parallel
-	$(CCOPY) $(WINDIR)$(S)neo.exe ..$(S)bin
-	$(CCOPY) $(WINDIR)$(S)SDL3.dll ..$(S)bin
+	$(CCOPY) $(WINDIR)$(S)neo.exe $(BINDIR)
+	$(CCOPY) $(WINDIR)$(S)SDL3.dll $(BINDIR)
 
 # ***************************************************************************************
 #
@@ -96,7 +96,7 @@ windows:
 # ***************************************************************************************
 
 prelim:
-	$(MAKE) -C $(ROOTDIR)firmware prelim
+	$(MAKE) -C $(CORDIR)firmware prelim
 
 # ***************************************************************************************
 #

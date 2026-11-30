@@ -23,9 +23,9 @@ from datetime import date
 # ***************************************************************************************
 
 THIS_DIR     = os.path.realpath(os.path.dirname(__file__))
-ROOT_DIR     = os.path.realpath(os.path.join(THIS_DIR , '..' , '..' , '..'))
+ROOT_DIR     = os.path.realpath(os.path.join(THIS_DIR , '..' , '..' , '..' , '..'))
 DOCS_DIR     = os.path.join(ROOT_DIR , 'bin')
-CFG_DIR      = os.path.join(ROOT_DIR , 'firmware' , 'common' , 'config'  )
+CFG_DIR      = os.path.join(ROOT_DIR , 'core' , 'firmware' , 'common' , 'config')
 CFG_FILE     = os.path.join(CFG_DIR  , 'dispatch.config'                 )
 TEX_OUT_FILE = os.path.join(DOCS_DIR , 'api-listing.md'                  )
 ANCHORS      = ( 'GROUP' , 'FUNCTION' , 'DOCUMENTATION' )

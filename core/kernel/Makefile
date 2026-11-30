@@ -12,9 +12,9 @@
 
 ifeq ($(OS),Windows_NT)
 #is this really needed? Windows user may use WSL2
-include ..\build_env\common.make
+include ..\..\build_env\common.make
 else
-include ../build_env/common.make
+include ../../build_env/common.make
 endif
 
 BINARY = firmware
@@ -35,7 +35,7 @@ kernel:
 	$(CDEL) $(BINDIR)kernel.bin
 	$(PYTHON) scripts$(S)vectors.py $(COMDIR)include$(S)interface$(S)memory.h
 	$(ASSEMBLER) $(KERNELSOURCES) -o build$(S)kernel.bin -L build$(S)kernel.lst $(ASMEND)
-	$(PYTHON) $(ROOTDIR)basic$(S)scripts$(S)hconvert.py build$(S)kernel.bin build$(S)kernel_binary.h kernel
+	$(PYTHON) $(CORDIR)basic$(S)scripts$(S)hconvert.py build$(S)kernel.bin build$(S)kernel_binary.h kernel
 	$(CCOPY) build$(S)kernel.bin $(BINDIR)
 	$(CCOPY) build$(S)kernel_binary.h $(BINDIR)
 	$(CCOPY) neo6502.inc $(BINDIR)
