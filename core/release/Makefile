@@ -22,9 +22,10 @@ EXAMPLEDIR = $(ROOTDIR)examples$(S)
 DOCDIR = $(ROOTDIR)documents$(S)release$(S)
 
 #
-#		Documentation files included
+#		Documentation files included : the kernel include file (entry points for assembly
+#		programs) and the API reference generated from the API definitions.
 #
-DOCUMENTS = $(DOCDIR)*.pdf $(BINDIR)neo6502.inc
+DOCUMENTS = $(BINDIR)neo6502.inc $(BINDIR)api-listing.md
 
 #
 #		Binary files included
@@ -55,6 +56,7 @@ all:
 	$(CMAKEDIR) $(TMPDIR)
 	$(CCOPY) $(BINARIES) $(TMPDIR)
 	$(CCOPY) $(PYTHONAPPS) $(TMPDIR)
+	$(CCOPY) $(DOCUMENTS) $(TMPDIR)
 
 	# Create dir for crossdev & copy it
 	$(CMAKEDIR) $(TMPDIR)$(S)crossdev
