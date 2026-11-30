@@ -1,0 +1,13 @@
+'
+'	READ / DATA / RESTORE
+'
+read a,b,c$
+assert a=1
+assert b=2
+assert c$="three"
+read d
+assert d=4
+restore
+read a
+assert a=1
+data 1,2,"three",4
