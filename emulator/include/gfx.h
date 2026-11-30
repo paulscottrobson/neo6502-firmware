@@ -12,8 +12,7 @@
 #ifndef _GFX_H
 #define _GFX_H
 
-#include <SDL.h>
-#include <SDL_audio.h>
+#include <SDL3/SDL.h>
 
 #define GFXKEY_BASE 		(1)
 

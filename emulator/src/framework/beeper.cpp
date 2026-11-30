@@ -2,7 +2,7 @@
 // ***************************************************************************************
 //
 //		Name:		beeper.cpp
-//		Purpose:	SoundSupport library for SDL.
+//		Purpose:	SoundSupport library for SDL3.
 //		Created:	12th February 2024.
 //		Author:		qxxxb (https://github.com/qxxxb/sdl2-beeper)
 //					Paul Robson (paul@robsons.org.uk)
@@ -21,77 +21,30 @@
 #include <hardware.h>
 #include <common.h>
 
-#include <iostream>
-#include <string>
 
-static SDL_AudioDeviceID m_audioDevice;
-static SDL_AudioSpec m_obtainedSpec;
+#define SAMPLE_RATE 	(44100)
 
-void (*m_writeData)(uint8_t* ptr, double data);
-int (*m_calculateOffset)(int sample, int channel);
-
-// ***************************************************************************************
-// 
-// 		Calculate the offset in bytes from the start of the audio stream to the
-// 		memory address at `sample` and `channel`.
-//
-// 		Channels are interleaved.
-//
-// ***************************************************************************************
-
-static int calculateOffset_s16(int sample, int channel) {
-	return
-		(sample * sizeof(int16_t) * m_obtainedSpec.channels) +
-		(channel * sizeof(int16_t));
-}
-
-static int calculateOffset_f32(int sample, int channel) {
-	return
-		(sample * sizeof(float) * m_obtainedSpec.channels) +
-		(channel * sizeof(float));
-}
+static SDL_AudioStream *m_audioStream = NULL;
 
 // ***************************************************************************************
 //
-// 		Convert a normalized data value (range: 0.0 .. 1.0) to a data value matching
-// 		the audio format.
+//		Callback when the audio device wants more data. SDL3 converts from the format
+//		asked for (signed 16 bit mono) to whatever the device uses, so only that one
+//		format has to be produced here.
 //
 // ***************************************************************************************
 
-static void writeData_s16(uint8_t* ptr, double data) {
-	int16_t* ptrTyped = (int16_t*)ptr;
-	double range = (double)INT16_MAX - (double)INT16_MIN;
-	double dataScaled = data * range / 2.0;
-	*ptrTyped = dataScaled;
-}
-
-static void writeData_f32(uint8_t* ptr, double data) {
-	float* ptrTyped = (float*)ptr;
-	*ptrTyped = data;
-}
-
-// ***************************************************************************************
-//
-//						Callback when requesting buffer be filled
-//
-// ***************************************************************************************
-
-static void audioCallback(void* userdata,uint8_t* stream,int len) {
-	// Unused parameters
-	(void)userdata;
-	(void)len;
-
-	// Write data to the entire buffer by iterating through all samples and
-	// channels.
-	for (int sample = 0; sample < m_obtainedSpec.samples; ++sample) {
-		double data = SNDGetNextSample()/128.0;
-
-		// Write the same data to all channels
-		for (int channel = 0; channel < m_obtainedSpec.channels; ++channel) {
-			int offset = m_calculateOffset(sample, channel);
-			uint8_t* ptrData = stream + offset;
-			m_writeData(ptrData, data);
+static void audioCallback(void* userdata,SDL_AudioStream *stream,int additional,int total) {
+	(void)userdata;(void)total;
+	int16_t buffer[512];
+	int samples = additional / (int)sizeof(int16_t);								// Samples wanted.
+	while (samples > 0) {
+		int count = (samples < 512) ? samples : 512;
+		for (int i = 0;i < count;i++) {
+			buffer[i] = (int16_t)(SNDGetNextSample() / 128.0 * INT16_MAX);
 		}
+		SDL_PutAudioStreamData(stream,buffer,count * (int)sizeof(int16_t));
+		samples -= count;
 	}
 }
 
@@ -102,87 +55,18 @@ static void audioCallback(void* userdata,uint8_t* stream,int len) {
 // ***************************************************************************************
 
 void SOUNDOpen() {
-	// First define the specifications we want for the audio device
-	SDL_AudioSpec desiredSpec;
-	SDL_zero(desiredSpec);
-
-	// Commonly used sampling frequency
-	desiredSpec.freq = 44100;
-
-	// Currently this program supports two audio formats:
-	// - AUDIO_S16: 16 bits per sample
-	// - AUDIO_F32: 32 bits per sample
+	SDL_AudioSpec spec;
+	SDL_zero(spec);
+	spec.freq = SAMPLE_RATE;
+	spec.format = SDL_AUDIO_S16;
+	spec.channels = 1;
 	//
-	// We need this flexibility because some sound cards do not support some
-	// formats.
-
-	// Higher bit depth means higher resolution the sound, lower bit depth
-	// means lower resolution for the sound. Since we are just playing a simple
-	// sine wave, 16 bits is fine.
-	desiredSpec.format = AUDIO_S16;
-
-	// Smaller buffer means less latency with the sound card, but higher CPU
-	// usage. Bigger buffers means more latency with the sound card, but lower
-	// CPU usage. 512 is fairly small, since I don't want a delay before a beep
-	// is played.
-	desiredSpec.samples = 512;
-
-	// Since we are just playing a simple sine wave, we only need one channel.
-	desiredSpec.channels = 1;
-
-	// Set the callback (pointer to a function) to our callback. This function
-	// will be called by SDL2 in a separate thread when it needs to write data
-	// to the audio buffer. In other words, we don't control when this function
-	// is called; SDL2 manages it.
-	desiredSpec.callback = audioCallback;
-
-	// When we open the audio device, we tell SDL2 what audio specifications we
-	// desire. SDL2 will try to get these specifications when opening the audio
-	// device, but sometimes the audio device does not support some of our
-	// desired specifications. In that case, we have to be flexible and adapt
-	// to what the audio device supports. The obtained specifications that the
-	// audio device supports will be stored in `m_obtainedSpec`
-
-	m_audioDevice = SDL_OpenAudioDevice(
-		NULL, // device (name of the device, which we don't care about)
-		0, // iscapture (we are not recording sound)
-		&desiredSpec, // desired
-		&m_obtainedSpec, // obtained
-		0 // allowed_changes (allow any changes between desired and obtained)
-	);
-
-	if (m_audioDevice == 0) {
+	//		Small buffer : less delay before a beep is heard. It is only a hint.
+	//
+	SDL_SetHint(SDL_HINT_AUDIO_DEVICE_SAMPLE_FRAMES,"512");
+	m_audioStream = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK,&spec,audioCallback,NULL);
+	if (m_audioStream == NULL) {
 		SDL_Log("Failed to open audio: %s", SDL_GetError());
-		// TODO: throw exception
-	} else {
-		std::string formatName;
-		switch (m_obtainedSpec.format) {
-			case AUDIO_S16:
-				m_writeData = writeData_s16;
-				m_calculateOffset = calculateOffset_s16;
-				formatName = "AUDIO_S16";
-				break;
-			case AUDIO_F32:
-				m_writeData = writeData_f32;
-				m_calculateOffset = calculateOffset_f32;
-				formatName = "AUDIO_F32";
-				break;
-			default:
-				SDL_Log("Unsupported audio format: %i", m_obtainedSpec.format);
-				// TODO: throw exception
-		}
-
-		// std::cout << "[Beeper] frequency: " << m_obtainedSpec.freq << std::endl;
-		// std::cout << "[Beeper] format: " << formatName << std::endl;
-
-		// std::cout
-		// 	<< "[Beeper] channels: "
-		// 	<< (int)(m_obtainedSpec.channels)
-		// 	<< std::endl;
-
-		// std::cout << "[Beeper] samples: " << m_obtainedSpec.samples << std::endl;
-		// std::cout << "[Beeper] padding: " << m_obtainedSpec.padding << std::endl;
-		// std::cout << "[Beeper] size: " << m_obtainedSpec.size << std::endl;
 	}
 }
 
@@ -193,7 +77,8 @@ void SOUNDOpen() {
 // ***************************************************************************************
 
 void SOUNDClose() {
-	SDL_CloseAudioDevice(m_audioDevice);
+	if (m_audioStream != NULL) SDL_DestroyAudioStream(m_audioStream);
+	m_audioStream = NULL;
 }
 
 // ***************************************************************************************
@@ -203,7 +88,7 @@ void SOUNDClose() {
 // ***************************************************************************************
 
 void SOUNDPlay() {
-	SDL_PauseAudioDevice(m_audioDevice, 0);
+	if (m_audioStream != NULL) SDL_ResumeAudioStreamDevice(m_audioStream);
 }
 
 // ***************************************************************************************
@@ -213,7 +98,7 @@ void SOUNDPlay() {
 // ***************************************************************************************
 
 void SOUNDStop() {
-	SDL_PauseAudioDevice(m_audioDevice, 1);
+	if (m_audioStream != NULL) SDL_PauseAudioStreamDevice(m_audioStream);
 }
 
 // ***************************************************************************************
@@ -223,5 +108,5 @@ void SOUNDStop() {
 // ***************************************************************************************
 
 int SNDGetSampleFrequency(void) {
-    return m_obtainedSpec.freq;
+    return SAMPLE_RATE;
 }

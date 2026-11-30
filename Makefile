@@ -106,7 +106,7 @@ emulator-deps-nix:
 	@echo checking for emulator dependencies:
 	@g++         --version
 	@64tass      --version
-	@sdl2-config --version
+	@pkg-config --modversion sdl3
 	@zip         --version
 	@python3     --version
 	@python3 -c 'from importlib.metadata import version ; pkg="gitpython" ; print("python-%s: %s" % (pkg , version(pkg)))'
