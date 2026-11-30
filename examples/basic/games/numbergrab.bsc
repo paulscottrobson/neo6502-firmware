@@ -26,7 +26,7 @@ endproc
 proc MovePlayer()
 	local fire,dx,dy,i
 	fire = joypad(dx,dy)
-	xPlayer = xPlayer + dx * 4:yPlayer = yPlayer + dy * 4
+	xPlayer = max(8,min(312,xPlayer + dx * 4)):yPlayer = max(8,min(232,yPlayer + dy * 4))
 	sprite 0 to xPlayer,yPlayer
 	for i = 1 to 9
 		if hit(0,i,12) 
