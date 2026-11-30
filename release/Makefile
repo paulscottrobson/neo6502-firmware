@@ -30,10 +30,9 @@ DOCUMENTS = $(DOCDIR)*.pdf $(BINDIR)neo6502.inc
 #		Binary files included
 #
 BINARIES = 	 $(BINDIR)*.uf2 $(BINDIR)*.elf \
-			 $(ROOTDIR)emulator$(S)cross-compile$(S)neo.exe \
-			 $(ROOTDIR)emulator$(S)cross-compile$(S)x86_64-w64-mingw32$(S)bin$(S)SDL3.dll \
+			 $(BINDIR)neo.exe $(BINDIR)SDL3.dll \
 			 $(BINDIR)basic.bin \
-			 $(ROOTDIR)emulator$(S)neo
+			 $(BINDIR)neo
 #
 #		Python applications included.
 #

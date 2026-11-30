@@ -65,11 +65,11 @@ Most distros have the dependencies packaged. Firmware has been successfully buil
     ```
   * *nix emulator only:
     ```
-    $ sudo pacman -S python-gitpython python-pillow sdl3 zip
+    $ sudo pacman -S cmake python-gitpython python-pillow sdl3 zip
     ```
   * Windows emulator only:
     ```
-    $ sudo pacman -S mingw-w64-gcc python-gitpython python-pillow sdl3 zip
+    $ sudo pacman -S cmake mingw-w64-gcc python-gitpython python-pillow sdl3 zip
     ```
   * Everything (firmware, all emulators, documentation, examples, demos, etc):
     ```
@@ -125,6 +125,17 @@ Build everything (firmware, all emulators, examples, demos, etc):
 ```
 $ make
 ```
+
+The emulators are built with CMake (`emulator/CMakeLists.txt`); the `make` targets above call it.
+Once the firmware headers have been generated (`make -C firmware prelim`) it can be used directly:
+
+```
+$ cmake -S emulator -B emulator/build/native && cmake --build emulator/build/native
+$ cmake -S emulator -B emulator/build/windows -DCMAKE_TOOLCHAIN_FILE=cmake/mingw-w64-x86_64.cmake
+$ cmake --build emulator/build/windows
+```
+
+The Windows cross build downloads the SDL3 MinGW development package the first time, and puts `SDL3.dll` next to `neo.exe`.
 
 ### Tests
 
