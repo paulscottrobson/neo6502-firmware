@@ -25,12 +25,17 @@ core/firmware/build.sh
 core/firmware/common/include/data/*
 !core/firmware/common/include/data/.gitkeep
 # Emulator / build storage directories. (Not a bare "storage" : that also matched
-# core/firmware/sources/hardware/storage/, which is source code.) The sample programs
-# in core/emulator/storage are tracked; files the emulator writes there are ignored.
+# core/firmware/sources/hardware/storage/, which is source code.) The example games and
+# graphics in core/emulator/storage are copied in by the emulator build (from examples/
+# and core/basic/images), so only the files that live nowhere else are tracked there.
 /storage/
 core/basic/storage/*
 !core/basic/storage/.gitkeep
 core/emulator/storage/*
+!core/emulator/storage/.gitkeep
+!core/emulator/storage/assembler.bas
+!core/emulator/storage/assembler.bsc
+!core/emulator/storage/asteroid_asm.bsc
 *.neo
 *.elf
 *.uf2
