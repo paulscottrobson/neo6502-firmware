@@ -73,32 +73,32 @@ GROUP 10 UExt I/O
         If present, then Parameter:0 will contain a non-zero value.
 
     FUNCTION 9 Read I2C Block
-        *DERROR = IOI2CReadBlock(DPARAMS[0],cpuMemory+DSPGetInt16(DCOMMAND,5),DSPGetInt16(DCOMMAND,7));
+        *DERROR = IOI2CReadBlock(DPARAMS[0],cpuMemory+DSPGetInt16(DCOMMAND,5),DSPClampSize(DSPGetInt16(DCOMMAND,5),DSPGetInt16(DCOMMAND,7)));
     DOCUMENTATION
         Try to read a block of memory from I2C Device Parameter:0 into memory at Parameters:1,2, length Parameters:3,4.
 
     FUNCTION 10 Write I2C Block
-        *DERROR = IOI2CWriteBlock(DPARAMS[0],cpuMemory+DSPGetInt16(DCOMMAND,5),DSPGetInt16(DCOMMAND,7));
+        *DERROR = IOI2CWriteBlock(DPARAMS[0],cpuMemory+DSPGetInt16(DCOMMAND,5),DSPClampSize(DSPGetInt16(DCOMMAND,5),DSPGetInt16(DCOMMAND,7)));
     DOCUMENTATION
         Try to write a block of memory to I2C Device Parameter:0 from memory at Parameters:1,2, length Parameters:3,4.
 
     FUNCTION 11 Read SPI Block
-        *DERROR = IOSPIReadBlock(cpuMemory+DSPGetInt16(DCOMMAND,5),DSPGetInt16(DCOMMAND,7));
+        *DERROR = IOSPIReadBlock(cpuMemory+DSPGetInt16(DCOMMAND,5),DSPClampSize(DSPGetInt16(DCOMMAND,5),DSPGetInt16(DCOMMAND,7)));
     DOCUMENTATION
         Try to read a block of memory from SPI Device into memory at Parameters:1,2, length Parameters:3,4.
 
     FUNCTION 12 Write SPI Block
-        *DERROR = IOSPIWriteBlock(cpuMemory+DSPGetInt16(DCOMMAND,5),DSPGetInt16(DCOMMAND,7));
+        *DERROR = IOSPIWriteBlock(cpuMemory+DSPGetInt16(DCOMMAND,5),DSPClampSize(DSPGetInt16(DCOMMAND,5),DSPGetInt16(DCOMMAND,7)));
     DOCUMENTATION
         Try to write a block of memory to SPI Device from memory at Parameters:1,2, length Parameters:3,4.
 
     FUNCTION 13 Read UART Block
-        *DERROR = IOUARTReadBlock(cpuMemory+DSPGetInt16(DCOMMAND,5),DSPGetInt16(DCOMMAND,7));
+        *DERROR = IOUARTReadBlock(cpuMemory+DSPGetInt16(DCOMMAND,5),DSPClampSize(DSPGetInt16(DCOMMAND,5),DSPGetInt16(DCOMMAND,7)));
     DOCUMENTATION
         Try to read a block of memory from UART into memory at Parameters:1,2, length Parameters:3,4. This can fail with a timeout.
 
     FUNCTION 14 Write UART Block
-        *DERROR = IOUARTWriteBlock(cpuMemory+DSPGetInt16(DCOMMAND,5),DSPGetInt16(DCOMMAND,7));
+        *DERROR = IOUARTWriteBlock(cpuMemory+DSPGetInt16(DCOMMAND,5),DSPClampSize(DSPGetInt16(DCOMMAND,5),DSPGetInt16(DCOMMAND,7)));
     DOCUMENTATION
         Try to write a block of memory to UART from memory
         at Parameters:1,2, length Parameters:3,4.
