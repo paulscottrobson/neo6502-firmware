@@ -111,18 +111,17 @@ uint8_t FIOReadBlock(FILEREADBYTE readfn,uint8_t *commandPtr,bool *pContinue) {
 		printf("Load to BASIC at $%x\n",loadAddress);
 	}
 	char *commChar = commentBlock;   												// Read in comment block.			
-	uint8_t count = 0;
-	while (*commChar = (*readfn)(commandPtr),*commChar != 0) {
-		if (++count > sizeof(commentBlock)) commChar++;
+	while (*commChar = (*readfn)(commandPtr),*commChar != 0) { 					// Keep the first 31 chars, skip the rest
+		if (commChar < commentBlock+sizeof(commentBlock)-1) commChar++;
 	}
 	printf("Comment %s\n",commentBlock);
 	printf("Loading bytes.\n");
-	for (int i = 0;i < loadSize;i++) {
-		uint8_t c = (*readfn)(commandPtr);
+	for (int i = 0;i < loadSize;i++) {  											// Bytes that would go past the end
+		uint8_t c = (*readfn)(commandPtr); 											// of memory are read and discarded.
 		if (loadAddress == 0xFFFF) {
-			gfxObjectMemory[i] = c;		
+			if (i < GFX_MEMORY_SIZE) gfxObjectMemory[i] = c;		
 		} else {
-			cpuMemory[loadAddress+i] = c;
+			if (loadAddress+i < MEMORY_SIZE) cpuMemory[loadAddress+i] = c;
 		}
 	}
 	return 0;
@@ -366,5 +365,6 @@ uint8_t FIOSetSizeFileHandle(uint8_t fileno, uint32_t size) {
 //		16-01-24 	Modified so fileSize < 0 doesn't display information.
 //		10-02-24 	Added support for cat wildcards.
 //		16-02-24 	cat is broken.
+//		30-11-26 	.neo loader: fixed inverted comment length check, bounded block loads.
 //
 // ***************************************************************************************
