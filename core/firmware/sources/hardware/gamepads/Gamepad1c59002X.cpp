@@ -58,7 +58,7 @@ uint32_t Gamepad1c590026::getState() {
 
 void Gamepad1c590026::update(uint8_t dev_addr, uint8_t instance, uint8_t const *report, uint16_t len) {
 
-	if (len < 6) {
+	if (len < 7) {  													// report[6] is used below
 		return;
 	}
 

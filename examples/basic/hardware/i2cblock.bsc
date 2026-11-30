@@ -10,7 +10,7 @@ repeat
 	cls
 	print "IRead",,,iread($51,2),iread($51,3),iread($51,4)
 	'
-	'		Send 2 (first register to read) to device $61
+	'		Send 2 (first register to read) to device $51
 	'
 	poke mem,2
 	itransmit $51,mem,1

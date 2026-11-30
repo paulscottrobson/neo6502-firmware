@@ -10,5 +10,5 @@
 47 LET c=SIN(k)
 50 IF k<2000 THEN GOTO 30
 60 print "End"
-70 print (time()-t1)/100/20:end
+70 print (time()-t1)/100/2:end
 700 return

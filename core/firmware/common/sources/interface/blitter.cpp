@@ -18,22 +18,47 @@
 //
 // ***************************************************************************************
 
-static uint8_t *_BLTGetRealAddress(uint8_t page,uint16_t address) {
-	int pos;
-	uint8_t *ptr = NULL;
+//
+//		Work out which memory page:address is in : base pointer, offset in it and its size.
+//		Returns false if the page is unknown or the address is not inside that memory.
+//
+static bool _BLTGetRegion(uint8_t page,uint16_t address,uint8_t **base,int32_t *offset,int32_t *size) {
 	switch(page) {
 		case 0x00: 																	// CPU Memory
-			ptr = cpuMemory + address;break;
+			*base = cpuMemory;*offset = address;*size = MEMORY_SIZE;
+			break;
 		case 0x80:  																// Video RAM
 		case 0x81:
-			pos = ((page - 0x80) << 16) | address;  								// Offset in video RAM
-			if (pos < 320*240) ptr = graphicsMemory + pos; 							// Position in bitmap RAM
+			*base = graphicsMemory;*offset = ((page - 0x80) << 16) | address;*size = 320*240;
 			break;
 		case 0x90: 																	// Graphic storage RAM
-			if (address < GFX_MEMORY_SIZE) ptr = gfxObjectMemory + address;
+			*base = gfxObjectMemory;*offset = address;*size = GFX_MEMORY_SIZE;
 			break;
+		default:
+			return false;
 	}
-	return ptr;
+	return *offset < *size;
+}
+
+static uint8_t *_BLTGetRealAddress(uint8_t page,uint16_t address) {
+	uint8_t *base;
+	int32_t offset,size;
+	return _BLTGetRegion(page,address,&base,&offset,&size) ? base + offset : NULL;
+}
+
+//
+//		Check that height rows of rowBytes bytes, stride apart (may be negative), starting
+//		at page:address all lie inside that memory.
+//
+static bool _BLTCheckArea(uint8_t page,uint16_t address,int32_t stride,int32_t height,int32_t rowBytes) {
+	uint8_t *base;
+	int32_t offset,size;
+	if (!_BLTGetRegion(page,address,&base,&offset,&size)) return false;
+	if (height <= 0 || rowBytes <= 0) return true;  								// Nothing accessed.
+	int32_t last = offset + (height-1) * stride;  									// Start of the last row.
+	int32_t low = (offset < last) ? offset : last;
+	int32_t high = ((offset > last) ? offset : last) + rowBytes;
+	return low >= 0 && high <= size;
 }
 
 // ***************************************************************************************
@@ -43,13 +68,13 @@ static uint8_t *_BLTGetRealAddress(uint8_t page,uint16_t address) {
 // ***************************************************************************************
 
 uint8_t BLTSimpleCopy(uint8_t pageFrom,uint16_t addressFrom, uint8_t pageTo, uint16_t addressTo, uint16_t transferSize) {	
-	printf("Blit: %02x:%04x to %02x:%04x bytes %04x\n",pageFrom,addressFrom,pageTo,addressTo,transferSize);
+	DEBUGLOG("Blit: %02x:%04x to %02x:%04x bytes %04x\n",pageFrom,addressFrom,pageTo,addressTo,transferSize);
 	if (transferSize == 0) return 0;
 	uint8_t *src = _BLTGetRealAddress(pageFrom,addressFrom);  						// Copy from here
 	uint8_t *dst = _BLTGetRealAddress(pageTo,addressTo);  							// To here.
 	if (src == NULL || dst == NULL) return 1;  										// Start both legitimate addresses
-	if (_BLTGetRealAddress(pageFrom,addressFrom+transferSize-1) == NULL) return 1; 	// Check end both legitimate addresses
-	if (_BLTGetRealAddress(pageTo,addressTo+transferSize-1) == NULL) return 1;
+	if (!_BLTCheckArea(pageFrom,addressFrom,0,1,transferSize)) return 1; 			// Check whole of both ranges are legitimate
+	if (!_BLTCheckArea(pageTo,addressTo,0,1,transferSize)) return 1;  				// (the end address can pass $FFFF)
 	memmove(dst,src,transferSize); 													// Copy it.
 
 	return 0;
@@ -598,6 +623,11 @@ static solidMaskedFn pickSolidMaskedFn(uint8_t srcFormat, uint8_t tgtFormat)
 // ***************************************************************************************
 
 static uint8_t internalBLTComplexCopy(uint8_t action, const struct BlitterArea *source, const struct BlitterArea *target) {
+	int32_t srcBytes = source->width,tgtBytes = source->width;  					// Bytes used per line in each area.
+	if (source->format == BLTFMT_PAIR) { srcBytes = source->width / 2;tgtBytes = srcBytes * 2; }
+	if (source->format == BLTFMT_BITS) { srcBytes = source->width / 8;tgtBytes = srcBytes * 8; }
+	if (!_BLTCheckArea(source->page,source->address,source->stride,source->height,srcBytes)) return 1;
+	if (!_BLTCheckArea(target->page,target->address,target->stride,source->height,tgtBytes)) return 1;
 
 	switch (action) {
 		case BLTACT_COPY:
@@ -658,6 +688,7 @@ static uint8_t internalBLTComplexCopy(uint8_t action, const struct BlitterArea *
 
 uint8_t BLTComplexCopy(uint8_t action,uint16_t aSource,uint16_t aTarget) {
 	struct BlitterArea source, target;
+	if (aSource > MEMORY_SIZE-12 || aTarget > MEMORY_SIZE-12) return 1;  			// Area objects are 12 bytes.
 	_BLTLoadBlitterAreaObject(aSource,&source);
 	_BLTLoadBlitterAreaObject(aTarget,&target);
 	return internalBLTComplexCopy(action, &source, &target);
@@ -684,6 +715,7 @@ uint8_t BLTComplexCopy(uint8_t action,uint16_t aSource,uint16_t aTarget) {
 uint8_t BLTImage(uint8_t action, uint16_t sourceArea, int16_t x, int16_t y, uint8_t destFmt)
 {
 	struct BlitterArea src;
+	if (sourceArea > MEMORY_SIZE-12) return 1;  									// Area objects are 12 bytes.
 	_BLTLoadBlitterAreaObject(sourceArea, &src);
 
 	// Clip against left.
@@ -766,5 +798,6 @@ uint8_t BLTImage(uint8_t action, uint16_t sourceArea, int16_t x, int16_t y, uint
 //
 //		Date 		Revision
 //		==== 		========
+//		30-11-26 	Bounds check whole copy ranges, end address wrapped / areas unchecked.
 //
 // ***************************************************************************************

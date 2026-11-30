@@ -114,10 +114,12 @@ GROUP 2 Console
         CONGetCursorPosition(&u2,&u4);
         while (u2 < DPARAMS[0]) {
             CONWrite(' ');
+            i1 = u2;
             CONGetCursorPosition(&u2,&u4);
+            if (u2 <= i1) break;
         }
     DOCUMENTATION
-        Internal helper.
+        Internal helper. Writes spaces until the cursor reaches column Param[0], stopping if the cursor wraps to the next line (column past the screen width).
 
     FUNCTION 18 Read Ink/Paper Colours
         CONGetForeBackColour(&i1,&i2);
