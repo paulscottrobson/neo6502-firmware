@@ -37,12 +37,7 @@ uint16_t controlPort = DEFAULT_PORT;       										// Control point.
 // ***************************************************************************************
 
 static void loadROM(const uint8_t *vROM, uint16_t startAddress, uint16_t romSize) {
-	for (int i = 0;i < romSize;i++) {
-		cpuMemory[i+startAddress] = vROM[i];
-		#ifdef PICO
-		if ((i & 0xFF) == 0) sleep_ms(2);  										// Why ?
-		#endif
-	}
+	memcpy(cpuMemory+startAddress,vROM,romSize);
 }
 
 // ***************************************************************************************
@@ -64,7 +59,7 @@ void MEMInitialiseMemory(void) {
 // ***************************************************************************************
 
 void MEMLoadBasic(void) {
-	loadROM(basic_bin,BASIC_LOAD,BASIC_SIZE);  									// Copy ROM image into memory crashes
+	loadROM(basic_bin,BASIC_LOAD,BASIC_SIZE);  									// Copy ROM image into memory
 	cpuMemory[0x0] = BASIC_LOAD & 0xFF;  										// Start with jmp (0)
 	cpuMemory[0x1] = BASIC_LOAD >> 8;
 }
@@ -74,5 +69,6 @@ void MEMLoadBasic(void) {
 //		Date 		Revision
 //		==== 		========
 //		16-01-24 	Cleared memory on restart (not loading graphics library could crash)
+//		30-11-26 	loadROM() back to memcpy, no sleeps (core 1 cursor code moved to RAM)
 //
 // ***************************************************************************************
