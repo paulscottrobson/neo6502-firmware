@@ -11,7 +11,7 @@ jobs:
 
     runs-on: ubuntu-latest
     env:
-      # Pico SDK 1.5.1 sub-projects (pioasm, elf2uf2) require CMake < 3.5 policies, removed in CMake 4
+      # Allow Pico SDK sub-projects that declare cmake_minimum_required < 3.5 to build with CMake 4
       CMAKE_POLICY_VERSION_MINIMUM: "3.5"
 
     steps:
