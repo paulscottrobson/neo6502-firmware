@@ -80,3 +80,4 @@ basic/tests/__pycache__/testutils.cpython-311.pyc
 documents/release/source/api.tex
 *.sublime-project
 *.sublime-workspace
+.DS_Store

@@ -40,8 +40,10 @@ StringConcrete:
 		sbc 	#0
 		sta 	zTemp1+1
 
-		lda 	(zsTemp) 					; is the max length available <= length allocated
-		cmp 	(zTemp1)
+		lda 	(zsTemp) 					; new string length, plus the two header bytes
+		clc 								; (allocated size, length) which are part of the
+		adc 	#2 							; allocated size. Max string is 252, cannot overflow.
+		cmp 	(zTemp1) 					; does it fit in the space allocated ?
 		bcc 	_SCCopyString 				; if so, we can just copy it over.
 		beq 	_SCCopyString 				; if not, we need to reconcrete the string as this one is too small.
 		;
@@ -104,5 +106,7 @@ _SCCopyLoop:
 ;
 ;		Date			Notes
 ;		==== 			=====
+;		30-11-26 		Fixed fit check ignoring the two header bytes, overflowed
+;						into the next string by up to two bytes.
 ;
 ; ************************************************************************************************
