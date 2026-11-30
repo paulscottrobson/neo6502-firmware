@@ -1,0 +1,13 @@
+'
+'	File I/O through the storage directory
+'
+open output 1,"test.dat"
+print #1,42,"hello"
+close 1
+assert exists("test.dat")
+open input 1,"test.dat"
+input #1,n,s$
+close 1
+assert n=42
+assert s$="hello"
+assert not exists("nonexistent.file")

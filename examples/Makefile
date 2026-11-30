@@ -11,9 +11,9 @@
 # ***************************************************************************************
 
 ifeq ($(OS),Windows_NT)
-include ..\build_env\common.make
+include ..\core\environment\common.make
 else
-include ../build_env/common.make
+include ../core/environment/common.make
 endif
 
 
@@ -39,8 +39,8 @@ BASDIR = basic-examples
 
 basicdemos: clearbuild $(DEMOBAS)
 	$(CCOPY) -R $(DEMOGFX) $(DEMOLIB) $(BASDIR)
-	$(CCOPY) $(ROOTDIR)basic$(S)images$(S)graphics.gfx $(BASDIR)
-	$(CCOPY) $(ROOTDIR)basic$(S)images$(S)test$(S)test.gfx $(BASDIR)
+	$(CCOPY) $(CORDIR)basic$(S)images$(S)graphics.gfx $(BASDIR)
+	$(CCOPY) $(CORDIR)basic$(S)images$(S)test$(S)test.gfx $(BASDIR)
 
 clearbuild:
 	$(CMAKEDIR) build
