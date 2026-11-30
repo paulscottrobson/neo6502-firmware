@@ -33,7 +33,7 @@ def readAPI():
 	groups = {}
 	current = [None]
 	def parse(fileName):
-		for line in open(os.path.join(CONFIG, fileName)):
+		for line in open(os.path.join(CONFIG, fileName), encoding="utf-8"):
 			line = line.strip()
 			if line.startswith("include "):
 				parse(line.split()[1])
@@ -54,7 +54,7 @@ def readAPI():
 #
 def readInclude():
 	sections = []
-	for line in open(INCLUDE):
+	for line in open(INCLUDE, encoding="utf-8"):
 		m = re.match(r"(API_GROUP_\w+)\s*=\s*#\$([0-9A-Fa-f]+)\s*;\s*API function group", line)
 		if m:
 			sections.append((m.group(1), int(m.group(2), 16), []))
