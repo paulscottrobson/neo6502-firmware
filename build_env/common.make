@@ -82,7 +82,7 @@ endif
 #
 #		Directories
 #
-ROOTDIR =  $(dir $(realpath $(lastword $(MAKEFILE_LIST))))..$(S)
+ROOTDIR := $(dir $(realpath $(lastword $(MAKEFILE_LIST))))..$(S)
 BINDIR = $(ROOTDIR)bin$(S)
 SRCDIR = $(ROOTDIR)kernel$(S)
 COMDIR = $(ROOTDIR)firmware$(S)common$(S)
