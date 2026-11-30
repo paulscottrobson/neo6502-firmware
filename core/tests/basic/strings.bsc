@@ -1,0 +1,40 @@
+'
+'	String functions
+'
+a$="hello world"
+assert len(a$)=11
+assert left$(a$,5)="hello"
+assert right$(a$,5)="world"
+assert mid$(a$,7,3)="wor"
+assert mid$(a$,7)="world"
+assert mid$("hello",6)=""
+assert left$("hello",0)=""
+assert left$("hello",9)="hello"
+assert right$("hello",9)="hello"
+assert instr(a$,"wor")=7
+assert instr(a$,"xyz")=0
+assert instr("he","hello")=0
+assert instr("hello","")=1
+assert instr("","a")=0
+assert chr$(65)="A"
+assert asc("A")=65
+assert asc("")=0
+assert str$(42)="42"
+assert str$(-7)="-7"
+assert str$(1.5)="1.500000"
+assert val("12.5")=12.5
+assert val("-7")=-7
+assert isval("3")
+assert not isval("x")
+b$="":for i=1 to 20:b$=b$+"Q":next
+assert len(b$)=20
+assert b$=left$(b$,10)+right$(b$,10)
+'
+'	Comparisons
+'
+assert "abc"<"abd"
+assert "ab"<"abc"
+assert "abc"="abc"
+assert ""<"a"
+assert "b">"abc"
+assert "abc"<>"abd"
