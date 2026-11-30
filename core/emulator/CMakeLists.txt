@@ -2,18 +2,22 @@
 # ***************************************************************************************
 #
 #		Name : 		CMakeLists.txt
+#		Author :	Paul Robson (paul@robsons.org.uk)
+#		Date : 		30th November 2026
+#		Reviewed :	No
 #		Purpose :	Build the emulator (Linux, macOS, Windows native or cross compiled)
+#
+# ***************************************************************************************
+# ***************************************************************************************
 #
 #		Native :			cmake -B build/native && cmake --build build/native
 #		Windows (cross) :	cmake -B build/windows
 #								-DCMAKE_TOOLCHAIN_FILE=cmake/mingw-w64-x86_64.cmake
 #							cmake --build build/windows
 #
-#		The firmware's generated headers (firmware/common/include/data) must exist
+#		The firmware's generated headers (core/firmware/common/include/data) must exist
 #		first : "make -C core/firmware prelim" does that.
 #
-# ***************************************************************************************
-# ***************************************************************************************
 
 cmake_minimum_required(VERSION 3.16)
 project(neo6502_emulator LANGUAGES CXX)

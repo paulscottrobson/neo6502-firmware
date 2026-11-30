@@ -51,7 +51,7 @@ core/kernel/build/kernel.bin
 core/kernel/build/kernel_binary.h
 core/kernel/build/kernel.lst
 core/kernel/build/_vectors.inc
-release/*.zip
+core/release/*.zip
 scripts/build.count
 **/build/*
 !core/kernel/build/.gitkeep

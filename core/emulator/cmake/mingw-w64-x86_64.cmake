@@ -1,6 +1,15 @@
+# ***************************************************************************************
+# ***************************************************************************************
 #
-#		CMake toolchain file : cross compile for 64 bit Windows with MinGW-w64.
+#		Name : 		mingw-w64-x86_64.cmake
+#		Author :	Paul Robson (paul@robsons.org.uk)
+#		Date : 		30th November 2026
+#		Reviewed :	No
+#		Purpose :	CMake toolchain file : cross compile for 64 bit Windows with MinGW-w64.
 #
+# ***************************************************************************************
+# ***************************************************************************************
+
 set(CMAKE_SYSTEM_NAME Windows)
 set(CMAKE_SYSTEM_PROCESSOR x86_64)
 

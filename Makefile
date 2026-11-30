@@ -33,7 +33,7 @@ all: firmware-deps emulator-deps-nix emulator-deps-win
 	$(MAKE) -B -C core/emulator release
 	$(MAKE) -B -C examples release
 	@echo building release package
-	$(MAKE) -B -C release
+	$(MAKE) -B -C core/release
 
 
 # ***************************************************************************************

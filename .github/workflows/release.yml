@@ -31,14 +31,14 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: release
-          path: release/neo6502.zip
+          path: core/release/neo6502.zip
 
       - name: Upload to GitHub Release
         uses: xresloader/upload-to-github-release@v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          file: "release/neo6502.zip"
+          file: "core/release/neo6502.zip"
           tags: true
           overwrite: true
 

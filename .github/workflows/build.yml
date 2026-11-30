@@ -38,6 +38,6 @@ jobs:
       uses: actions/upload-artifact@v7
       with:
         name: release
-        path: release/neo6502.zip
+        path: core/release/neo6502.zip
 
         
