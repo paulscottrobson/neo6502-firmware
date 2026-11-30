@@ -43,7 +43,7 @@ static uint8_t *_BLTGetRealAddress(uint8_t page,uint16_t address) {
 // ***************************************************************************************
 
 uint8_t BLTSimpleCopy(uint8_t pageFrom,uint16_t addressFrom, uint8_t pageTo, uint16_t addressTo, uint16_t transferSize) {	
-	printf("Blit: %02x:%04x to %02x:%04x bytes %04x\n",pageFrom,addressFrom,pageTo,addressTo,transferSize);
+	DEBUGLOG("Blit: %02x:%04x to %02x:%04x bytes %04x\n",pageFrom,addressFrom,pageTo,addressTo,transferSize);
 	if (transferSize == 0) return 0;
 	uint8_t *src = _BLTGetRealAddress(pageFrom,addressFrom);  						// Copy from here
 	uint8_t *dst = _BLTGetRealAddress(pageTo,addressTo);  							// To here.

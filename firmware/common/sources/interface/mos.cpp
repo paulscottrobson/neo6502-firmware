@@ -62,7 +62,7 @@ static void _MOSUnpackParameters(uint8_t *cmd) {
 
 uint8_t MOSExecute(uint8_t *command) {
 	_MOSUnpackParameters(command);  											// Process parameters
-	for (int i = 0;i < paramCount;i++) printf("%d %d [%s]\n",i,*params[i],params[i]+1);
+	for (int i = 0;i < paramCount;i++) DEBUGLOG("%d %d [%s]\n",i,*params[i],params[i]+1);
 	if (paramCount == 0) return 0;  											// Nothing to do.
 	const char *cmd = (const char *)(params[0]+1); 								// Command
 	uint8_t error = 255;
