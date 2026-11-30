@@ -214,13 +214,24 @@ void MATHConvertStringToNumber(uint8_t *command) {
 //
 // ***************************************************************************************
 
+//
+//		Callers' buffers are small (BASIC STR$ allows 24 bytes including the NUL)
+//
+#define MATH_MAX_NUMBER_STRING 	(23)
+
 void MATHConvertNumberToString(uint8_t *command) {
 	uint8_t *mem = cpuMemory + command[8] + (command[9] << 8); 					// To here.
+	char szBuffer[64];
 	if (MATHIsFloatUnary()) {  													// Convert accordingly
-		sprintf((char *)(mem+1),"%f",MATHReadFloat(MATH_REG1));
+		float f = MATHReadFloat(MATH_REG1);
+		snprintf(szBuffer,sizeof(szBuffer),"%f",f);
+		if (strlen(szBuffer) > MATH_MAX_NUMBER_STRING) {  						// %f of a large float can be ~47 chars
+			snprintf(szBuffer,sizeof(szBuffer),"%g",f); 						// so use exponent form, max 12 chars.
+		}
 	} else {
-		sprintf((char *)(mem+1),"%d",(int)MATHReadInt(MATH_REG1));
+		snprintf(szBuffer,sizeof(szBuffer),"%d",(int)MATHReadInt(MATH_REG1));
 	}
+	strcpy((char *)(mem+1),szBuffer);
 	mem[0] = strlen((char *)(mem+1)); 													// Length of string.
 }
 
@@ -228,5 +239,6 @@ void MATHConvertNumberToString(uint8_t *command) {
 //
 //		Date 		Revision
 //		==== 		========
+//		30-11-26 	Number->string limited to 23 chars, large floats overflowed STR$.
 //
 // ***************************************************************************************
