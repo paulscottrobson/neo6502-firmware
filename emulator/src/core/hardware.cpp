@@ -66,6 +66,7 @@ static uint8_t getAttributes(const std::string& filename) {
 static uint8_t convertError(const std::error_code& errcode) {
 	static const std::vector<std::pair<std::errc, FIOErrno>> errorsList = {
 		{ std::errc::no_such_device, FIOERROR_INVALID_NAME },
+		{ std::errc::no_such_file_or_directory, FIOERROR_NO_FILE },
 		{ std::errc::file_exists, FIOERROR_EXIST },
 		{ std::errc::permission_denied, FIOERROR_DENIED },
 		{ std::errc::is_a_directory, FIOERROR_DENIED },
@@ -249,7 +250,7 @@ uint8_t FISDeleteFile(const std::string& filename) {
 	bool removed = std::filesystem::remove(abspath, ec);
 	if (ec || !removed) {
 		printf("%s\n", ec.message().c_str());
-		return convertError(ec);
+		return ec ? convertError(ec) : FIOERROR_NO_FILE;
 	} else {
 		printf("OK\n");
 		return FIOERROR_OK;
