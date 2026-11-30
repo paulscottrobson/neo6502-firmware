@@ -69,6 +69,19 @@ add_custom_command(
 	DEPENDS processor/process.py ${GEN}/6502/6502.def
 	COMMENT "Generating 6502 core")
 
+#
+#		The API dispatcher is generated into the firmware's include/data, as the firmware
+#		build does, but remade here whenever the API definitions change, so a stale copy
+#		is never compiled.
+#
+file(GLOB DISPATCH_DEFINITIONS CONFIGURE_DEPENDS ${FWCOMMON}/config/*.config ${FWCOMMON}/config/*/*.inc)
+add_custom_command(
+	OUTPUT ${FWCOMMON}/include/data/dispatch_code.h
+	COMMAND ${Python3_EXECUTABLE} scripts/makedispatch.py dispatch.config > include/data/dispatch_code.h
+	WORKING_DIRECTORY ${FWCOMMON}
+	DEPENDS ${DISPATCH_DEFINITIONS} ${FWCOMMON}/scripts/makedispatch.py
+	COMMENT "Generating API dispatcher")
+
 add_custom_command(
 	OUTPUT ${GEN}/hid2sdl.h
 	COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/scripts/mapper.py > ${GEN}/hid2sdl.h
@@ -95,7 +108,8 @@ add_executable(neo WIN32
 	src/core/serial_tcp.cpp
 	${FIRMWARE_SOURCES}
 	${GEN}/6502/__6502support.h ${GEN}/6502/__6502mnemonics.h ${GEN}/6502/__6502opcodes.h
-	${GEN}/hid2sdl.h)
+	${GEN}/hid2sdl.h
+	${FWCOMMON}/include/data/dispatch_code.h)
 
 target_include_directories(neo PRIVATE
 	${GEN}  															# first : generated files win
