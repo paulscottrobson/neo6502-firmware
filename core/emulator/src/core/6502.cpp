@@ -61,7 +61,7 @@ BYTE8 CPUExecute6502(void) {
 		#include "6502/__6502opcodes.h"
 
 		case 0xF3: 	 																// $F3 forces sync in emulator. Not needed in real hardware.
-			forceSync = 1;break;
+			Cycles(1);forceSync = 1;break;
 	}
 	return forceSync;
 }

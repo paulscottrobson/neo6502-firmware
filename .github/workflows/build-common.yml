@@ -71,6 +71,10 @@ jobs:
         run: make -C core/emulator windows
       - name: Run BASIC tests (headless emulator)
         run: python3 core/tests/run_tests.py
+      - name: Test CPU cycle timing
+        run: |
+          cmake --build core/emulator/build/native --target cpu-timing-tests
+          ctest --test-dir core/emulator/build/native --output-on-failure
       - name: Check the example assembly include matches the API
         run: python3 core/tests/check_api_include.py
       - uses: actions/upload-artifact@v7

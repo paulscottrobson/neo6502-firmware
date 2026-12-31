@@ -70,11 +70,14 @@ static BYTE8 rorCode(BYTE8 n) {
 static void Branch(BYTE8 test) {
  temp8 = Fetch();
  if (test) {
+  WORD16 oldPC = pc;
+  Cycles(1);
   if (temp8 & 0x80) {
    pc = (pc+temp8-256) & 0xFFFF;
   } else {
    pc = (pc+temp8) & 0xFFFF;
   }
+  if ((oldPC ^ pc) & 0xFF00) Cycles(1);
  }
 }
 static void Push(BYTE8 v) {

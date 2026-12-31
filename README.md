@@ -174,6 +174,13 @@ $ python3 core/tests/run_tests.py
 Each test in `core/tests/basic/` is a BASIC program using `ASSERT`. A failing test reports
 the last line that completed. CI runs these after every build.
 
+To test the emulator's 65C02 cycle counts, for every opcode:
+
+```
+$ cmake --build core/emulator/build/native --target cpu-timing-tests
+$ ctest --test-dir core/emulator/build/native --output-on-failure
+```
+
 ### Documentation built with the firmware
 
 - `bin/api-listing.md` : the API reference (every group and function), generated from the API

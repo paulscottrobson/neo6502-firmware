@@ -16,6 +16,10 @@
 //		ReadWord(addr)
 //		FetchWord()
 //
+//		@EAC 	calculate effective address
+//		@EACR 	as @EAC, +1 cycle if indexing crosses a page (AX,AY,IY)
+//		@EACW 	as @EAC, +1 cycle always if indexed (AX,AY,IY)
+//
 // *******************************************************************************************
 
 :static BYTE8 temp8;
@@ -26,16 +30,16 @@
 // *******************************************************************************************
 
 "lda @O"	4 	(I:A9,Z:A5,ZX:B5,A:AD,AX:BD,AY:B9,IX:A1,IY:B1,IZ:B2) 					
-		@EAC;a = sValue = zValue = Read(eac)
+		@EACR;a = sValue = zValue = Read(eac)
 
 "ldx @O"	4 	(I:A2,Z:A6,ZY:B6,A:AE,AY:BE) 									
-		@EAC;x = sValue = zValue = Read(eac)
+		@EACR;x = sValue = zValue = Read(eac)
 
 "ldy @O"	4 	(I:A0,Z:A4,ZX:B4,A:AC,AX:BC) 									
-		@EAC;y = sValue = zValue = Read(eac)
+		@EACR;y = sValue = zValue = Read(eac)
 
 "sta @O"	4 	(Z:85,ZX:95,A:8D,AX:9D,AY:99,IX:81,IY:91,IZ:92) 						
-		@EAC;Write(eac,a)
+		@EACW;Write(eac,a)
 
 "stx @O"	4 	(Z:86,ZY:96,A:8E) 												
 		@EAC;Write(eac,x)
@@ -44,26 +48,26 @@
 		@EAC;Write(eac,y)				
 
 "stz @O"	4 	(Z:64,ZX:74,A:9C,AX:9E) 												
-		@EAC;Write(eac,0)
+		@EACW;Write(eac,0)
 
 // *******************************************************************************************
 //								Arithmetic and Bit operations
 // *******************************************************************************************
 
 "adc @O"	4	(A:6D,I:69,Z:65,IX:61,IY:71,ZX:75,AX:7D,AY:79,IZ:72)					
-		@EAC;sValue = zValue = a = add8Bit(a,Read(eac),decimalFlag)
+		@EACR;Cycles(decimalFlag);sValue = zValue = a = add8Bit(a,Read(eac),decimalFlag)
 
 "and @O" 	4 	(A:2D,I:29,Z:25,IX:21,IY:31,ZX:35,AX:3D,AY:39,IZ:32)					
-		@EAC; a = a & Read(eac) ; sValue = zValue = a
+		@EACR; a = a & Read(eac) ; sValue = zValue = a
 
-"bit @O"	3 	(A:2C,Z:24,AX:3C,ZX:34) 													
-		@EAC; bitCode(Read(eac))
+"bit @O"	4 	(A:2C,Z:24,AX:3C,ZX:34) 													
+		@EACR; bitCode(Read(eac))
 
-"bit #@1"	3	89
+"bit #@1"	2	89
 		bitCode(Fetch())
 
 "cmp @O"	4	(I:C9,A:CD,Z:C5,IX:C1,IY:D1,ZX:D5,AX:DD,AY:D9,IZ:D2)					
-		@EAC;carryFlag = 1;sValue = zValue = sub8Bit(a,Read(eac),0)
+		@EACR;carryFlag = 1;sValue = zValue = sub8Bit(a,Read(eac),0)
 
 "cpx @O"	4 	(A:EC,Z:E4,I:E0)												
 		@EAC;carryFlag = 1;sValue = zValue = sub8Bit(x,Read(eac),0)
@@ -72,18 +76,18 @@
 		@EAC;carryFlag = 1;sValue = zValue = sub8Bit(y,Read(eac),0)
 
 "eor @O"	4 	(I:49,Z:45,ZX:55,A:4D,AX:5D,AY:59,IX:41,IY:51,IZ:52)					
-		@EAC;sValue = zValue = a = a ^ Read(eac)
+		@EACR;sValue = zValue = a = a ^ Read(eac)
 
 "ora @O"	4 	(I:09,Z:05,ZX:15,A:0D,AX:1D,AY:19,IX:01,IY:11,IZ:12)					
-		@EAC;sValue = zValue = a = a | Read(eac)
+		@EACR;sValue = zValue = a = a | Read(eac)
 
 "sbc @O"	4	(I:E9,Z:E5,ZX:F5,A:ED,AX:FD,AY:F9,IX:E1,IY:F1,IZ:F2) 					
-		@EAC;sValue = zValue = a = sub8Bit(a,Read(eac),decimalFlag)
+		@EACR;Cycles(decimalFlag);sValue = zValue = a = sub8Bit(a,Read(eac),decimalFlag)
 
-"tsb @O" 	4	(A:0C,Z:04)
+"tsb @O" 	6	(A:0C,Z:04)
 		@EAC; trsbCode(eac,1)
 
-"trb @O" 	4	(A:1C,Z:14)
+"trb @O" 	6	(A:1C,Z:14)
 		@EAC; trsbCode(eac,0)
 
 :static void bitCode(BYTE8 n) {
@@ -140,13 +144,13 @@
 // *******************************************************************************************
 
 "asl @O"	6 	(A:0E,Z:06,ZX:16,AX:1E)											
-		@EAC; Write(eac,aslCode(Read(eac)))
+		@EACR; Write(eac,aslCode(Read(eac)))
 
 "asl a"		2 	0A																
 		a = aslCode(a)
 
 "dec @O"	6 	(Z:C6,ZX:D6,A:CE,AX:DE)											
-		@EAC;sValue = zValue = (Read(eac)-1) & 0xFF; Write(eac,sValue)
+		@EACW;sValue = zValue = (Read(eac)-1) & 0xFF; Write(eac,sValue)
 
 "dec"		2 	3A 																
 		sValue = zValue = a = (a - 1) & 0xFF
@@ -158,7 +162,7 @@
 		sValue = zValue = y = (y - 1) & 0xFF
 
 "inc @O"	6 	(Z:E6,ZX:F6,A:EE,AX:FE)											
-		@EAC;sValue = zValue = (Read(eac)+1) & 0xFF; Write(eac, sValue)
+		@EACW;sValue = zValue = (Read(eac)+1) & 0xFF; Write(eac, sValue)
 
 "inc"		2 	1A																
 		sValue = zValue = a = (a + 1) & 0xFF
@@ -169,28 +173,28 @@
 "iny"		2 	C8 																
 		sValue = zValue = y = (y + 1) & 0xFF
 
-"lsr @O"	4 	(Z:46,ZX:56,A:4E,AX:5E) 										
-		@EAC; Write(eac,lsrCode(Read(eac)))
+"lsr @O"	6 	(Z:46,ZX:56,A:4E,AX:5E) 										
+		@EACR; Write(eac,lsrCode(Read(eac)))
 
 "lsr a"		2 	4A																
 		a = lsrCode(a)
 
-"rol @O"	4 	(Z:26,ZX:36,A:2E,AX:3E)											
-		@EAC; Write(eac,rolCode(Read(eac)))
+"rol @O"	6 	(Z:26,ZX:36,A:2E,AX:3E)											
+		@EACR; Write(eac,rolCode(Read(eac)))
 
 "rol A"		2 	2A																
 		a = rolCode(a)
 
-"ror @O"	4 	(Z:66,ZX:76,A:6E,AX:7E) 									
-		@EAC; Write(eac,rorCode(Read(eac)))
+"ror @O"	6 	(Z:66,ZX:76,A:6E,AX:7E) 									
+		@EACR; Write(eac,rorCode(Read(eac)))
 
 "ror a"		2 	6A																
 		a = rorCode(a)
 
-"rmb% @O" 	4 	(Z:07)
+"rmb% @O" 	6 	(Z:07)
 		@EAC;temp8 = Read(eac)&((1 << %)^0xFF);Write(eac,temp8)
 
-"smb% @O" 	4 	(Z:87)
+"smb% @O" 	6 	(Z:87)
 		@EAC;temp8 = Read(eac)|(1 << %);Write(eac,temp8)
 
 :static BYTE8 aslCode(BYTE8 n) {
@@ -227,11 +231,14 @@
 :static void Branch(BYTE8 test) { 
 :	temp8 = Fetch();
 :	if (test) { 
+:		WORD16 oldPC = pc;
+:		Cycles(1);
 :		if (temp8 & 0x80) { 
 :			pc = (pc+temp8-256) & 0xFFFF; 
 :		} else { 
 :			pc = (pc+temp8) & 0xFFFF; 
 :		} 
+:		if ((oldPC ^ pc) & 0xFF00) Cycles(1);
 :	} 
 :}
 
@@ -348,6 +355,25 @@
 		brkCode()
 
 "nop"		2 	EA 																
+		{}
+
+// Undefined opcodes are NOPs of various lengths. $F3 (force sync) is in 6502.cpp, $FC is dbg.
+
+"nop"		1 	(IMP:03,IMP:13,IMP:23,IMP:33,IMP:43,IMP:53,IMP:63,IMP:73,IMP:83,IMP:93,IMP:A3,IMP:B3,IMP:C3,IMP:D3,IMP:E3,IMP:0B,IMP:1B,IMP:2B,IMP:3B,IMP:4B,IMP:5B,IMP:6B,IMP:7B,IMP:8B,IMP:9B,IMP:AB,IMP:BB,IMP:EB,IMP:FB)
+		{}
+
+"nop @O"	4 	(I:02,I:22,I:42,I:62,I:82,I:C2,I:E2,Z:44,ZX:54,ZX:D4,ZX:F4,A:DC)
+		@EAC;Read(eac)
+
+"nop @2"	8 	5C
+		FetchWord()
+
+// The waiting and stopping of these is not emulated, only the time they take.
+
+"wai"		3 	CB
+		{}
+
+"stp"		3 	DB
 		{}
 
 "tax"		2 	AA																
