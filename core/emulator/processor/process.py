@@ -20,8 +20,8 @@ modes = {}
 #		Absolute modes
 #
 modes["a"] = { "eac":"FetchWord();eac = temp16;", "cycles":0, "desc":"@2" }
-modes["ax"] = { "eac":"FetchWord();eac = (temp16+x) & 0xFFFF;", "cycles":0, "desc":"@2,X" }
-modes["ay"] = { "eac":"FetchWord();eac = (temp16+y) & 0xFFFF;", "cycles":0, "desc":"@2,Y" }
+modes["ax"] = { "eac":"FetchWord();eac = (temp16+x) & 0xFFFF;", "cycles":0, "desc":"@2,X", "indexed":True }
+modes["ay"] = { "eac":"FetchWord();eac = (temp16+y) & 0xFFFF;", "cycles":0, "desc":"@2,Y", "indexed":True }
 #
 #		Zero Page modes
 #
@@ -35,15 +35,19 @@ modes["i"] = { "eac":"", "cycles":-2, "desc":"#@1" }
 #
 #		Indirect mode.
 #
-modes["id"] = { "eac":"FetchWord();eac = ReadWord(temp16);", "cycles":2, "desc":"(@2)" }
-modes["ix"] = { "eac":"temp8 = (Fetch()+x) & 0xFF;eac = ReadWord(temp8);", "cycles":3, "desc":"(@1,X)" }
-modes["iy"] = { "eac":"temp8 = Fetch();eac = (ReadWord(temp8)+y) & 0xFFFF;", "cycles":2, "desc":"(@1),Y" }
-modes["iz"] = { "eac":"temp8 = Fetch();eac = ReadWord(temp8);", "cycles":2, "desc":"(@1)" }
-modes["iax"] = { "eac":"FetchWord();temp16 = (temp16+x) & 0xFFFF;eac = ReadWord(temp16)","cycles":2,"desc":"(@2,x)"}
+modes["id"] = { "eac":"FetchWord();eac = ReadWord(temp16);", "cycles":3, "desc":"(@2)" }
+modes["ix"] = { "eac":"temp8 = (Fetch()+x) & 0xFF;eac = ReadWord(temp8);", "cycles":2, "desc":"(@1,X)" }
+modes["iy"] = { "eac":"temp8 = Fetch();temp16 = ReadWord(temp8);eac = (temp16+y) & 0xFFFF;", "cycles":1, "desc":"(@1),Y", "indexed":True }
+modes["iz"] = { "eac":"temp8 = Fetch();eac = ReadWord(temp8);", "cycles":1, "desc":"(@1)" }
+modes["iax"] = { "eac":"FetchWord();temp16 = (temp16+x) & 0xFFFF;eac = ReadWord(temp16)","cycles":3,"desc":"(@2,x)"}
 #
 #		BBS/BBR mode.
 #
 modes["zr"] = { "eac":"eac = Fetch();", "cycles":-1, "desc":"@1,@R" }
+#
+#		Implied, for instructions with several identical opcodes.
+#
+modes["imp"] = { "eac":"", "cycles":0, "desc":"" }
 #
 #		Contains the mnemonics and the code for each instruction.
 #
@@ -115,12 +119,24 @@ for l in src:
 				body = body.replace("Read(eac)","Fetch()")
 
 			mnemonic = m.group(1).replace("@O",modes[mode]["desc"])				# construct the assembler mnemonic
-			body = body.replace("@EAC",modes[mode]["eac"],int(m.group(2))) 		# insert EAC code.
+			cycles = int(m.group(2))+modes[mode]["cycles"]
+			#
+			#		Indexing across a page. The base address is in temp16 for these modes.
+			#		@EACR takes an extra cycle only if a page is crossed, @EACW always does.
+			#
+			pageCheck = ""
+			if modes[mode].get("indexed"):
+				if body.find("@EACR") >= 0:
+					pageCheck = "if ((eac ^ temp16) & 0xFF00) Cycles(1);"
+				if body.find("@EACW") >= 0:
+					cycles += 1
+			body = body.replace("@EACR",modes[mode]["eac"]+pageCheck).replace("@EACW",modes[mode]["eac"])
+			body = body.replace("@EAC",modes[mode]["eac"]) 						# insert EAC code.
 			if mnemonic.find("%") >= 0:
 				for i in range(0,8):
-					defineOpcode(int(m2.group(2),16)+i*16,mnemonic.replace("%",str(i)),body.replace("%",str(i)),int(m.group(2))+modes[mode]["cycles"])
+					defineOpcode(int(m2.group(2),16)+i*16,mnemonic.replace("%",str(i)),body.replace("%",str(i)),cycles)
 			else:
-				defineOpcode(int(m2.group(2),16),mnemonic,body,int(m.group(2))+modes[mode]["cycles"])
+				defineOpcode(int(m2.group(2),16),mnemonic,body,cycles)
 
 #
 #		Fill in undefined with byte

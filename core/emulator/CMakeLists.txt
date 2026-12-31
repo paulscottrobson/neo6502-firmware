@@ -136,6 +136,18 @@ target_compile_definitions(neo PRIVATE IBMPC INCLUDE_DEBUGGING_SUPPORT
 target_compile_options(neo PRIVATE $<$<CXX_COMPILER_ID:GNU>:-fpermissive>)	# GCC only
 target_link_libraries(neo PRIVATE SDL3::SDL3)
 
+enable_testing()
+add_executable(cpu-timing-tests EXCLUDE_FROM_ALL
+	../tests/cpu_timing.cpp
+	src/core/6502.cpp)
+add_dependencies(cpu-timing-tests neo)
+target_include_directories(cpu-timing-tests PRIVATE
+	${GEN}
+	include
+	${FWCOMMON}/include)
+target_link_libraries(cpu-timing-tests PRIVATE SDL3::SDL3)
+add_test(NAME cpu-timing COMMAND cpu-timing-tests)
+
 if(WIN32)
 	#
 	#		Keep the C/C++ runtimes (and winpthread) inside neo.exe. SDL3 is only
